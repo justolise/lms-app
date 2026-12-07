@@ -1,0 +1,97 @@
+# Render Blueprint for the ComPlace LMS API.
+# This provisions only the API and its Redis-compatible cache. PostgreSQL remains
+# on Neon; DATABASE_URL must be the least-privileged pooled runtime connection.
+#
+# Region: Virginia, aligned with the existing Neon us-east-1 database region.
+# The API and Redis service must remain in the same Render region.
+#
+# Free-plan limitations:
+# - API sleeps after 15 minutes without inbound traffic and cold-starts on demand.
+# - Free Key Value has 25 MB and no persistence; it is used only for cache/rate-limit state.
+# - Render Free blocks outbound SMTP ports 25, 465 and 587. The current API uses
+#   Nodemailer SMTP, so email delivery will not work on this plan until the mail
+#   transport uses an HTTPS email API or the API service is upgraded.
+#
+# Database migrations are intentionally not run as a pre-deploy command:
+# Render preDeployCommand is not available on the Free plan. Run Drizzle migrations
+# separately with MIGRATION_DATABASE_URL from a trusted environment.
+
+services:
+  - type: keyvalue
+    name: complace-redis
+    region: virginia
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+    persistenceMode: off
+
+  - type: web
+    name: complace-api
+    runtime: docker
+    branch: main
+    region: virginia
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    autoDeployTrigger: checksPass
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: REDIS_STRICT_STARTUP
+        value: "true"
+      - key: REDIS_URL
+        fromService:
+          name: complace-redis
+          type: keyvalue
+          property: connectionString
+
+      # Use the Neon pooled URL with a dedicated least-privileged app role.
+      # Do not use the Neon owner credentials for application traffic.
+      - key: DATABASE_URL
+        sync: false
+
+      # Generate independent 32-byte Base64 keys. Keep them stable after launch:
+      # rotating encryption/HMAC keys can invalidate existing tokens or encrypted data.
+      - key: IDENTITY_LOOKUP_HMAC_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: LIBRARY_SELECTION_TOKEN_SECRET
+        generateValue: true
+      - key: PLATFORM_JWT_ACCESS_SECRET
+        generateValue: true
+      - key: PLATFORM_JWT_REFRESH_SECRET
+        generateValue: true
+      - key: PLATFORM_MFA_ENCRYPTION_KEY
+        generateValue: true
+      - key: MEMBER_IDENTIFIER_ENCRYPTION_KEY
+        generateValue: true
+      - key: MEMBER_IDENTIFIER_HMAC_KEY
+        generateValue: true
+
+      # Frontend origin and browser CORS allowlist.
+      - key: FRONTEND_URL
+        value: https://complace.co.ke
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://complace.co.ke
+
+      # Notification delivery: Africa's Talking uses HTTPS and is compatible
+      # with Render Free. The sender ID is optional if the account does not use one.
+      - key: AFRICASTALKING_USERNAME
+        sync: false
+      - key: AFRICASTALKING_API_KEY
+        sync: false
+      - key: AFRICASTALKING_SENDER_ID
+        sync: false
+
+      # External catalogue metadata providers.
+      - key: OPEN_LIBRARY_API_URL
+        value: https://openlibrary.org
+      - key: GOOGLE_BOOKS_API_URL
+        value: https://www.googleapis.com/books/v1
+      - key: LIBRARY_NAME
+        value: ComPlace
