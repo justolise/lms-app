@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify NestJS TypeScript compiler version
+        run: pnpm --filter @lms/api exec node -e "const ts = require('typescript'); if (!ts.version.startsWith('6.')) process.exit(1); console.log('API TypeScript:', ts.version)"
+
       - name: Lint
         run: pnpm lint
 
