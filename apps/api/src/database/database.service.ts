@@ -14,7 +14,7 @@ export type DatabaseTransaction = Parameters<
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   private readonly pool: Pool;
-  readonly db: NodePgDatabase<typeof schema>;
+  readonly db: NodePgDatabase<typeof fullSchema>;
 
   constructor() {
     const connectionString = process.env.DATABASE_URL;
