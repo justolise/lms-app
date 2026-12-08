@@ -5,7 +5,7 @@ FROM node:26-alpine AS builder
 
 WORKDIR /app
 
-RUN npm install --global pnpm@12.21.0
+RUN npm install --global pnpm@12.26.0
 
 # Copy root workspace configurations
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
