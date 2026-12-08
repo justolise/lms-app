@@ -1,0 +1,35 @@
+name: Temporary pnpm lockfile refresh
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-lockfile:
+    if: github.event.pull_request.head.ref == 'dependabot/npm_and_yarn/pnpm-workspace-d88085bcf9'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Regenerate lockfile with pnpm 12.26.0
+        run: pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+
+      - name: Emit regenerated lockfile for repository update
+        run: |
+          echo LOCKFILE_CONTENT_START
+          cat pnpm-lock.yaml
+          echo LOCKFILE_CONTENT_END
