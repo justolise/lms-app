@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/justolise/lms-app/compare/v0.14.2...v0.15.0) (2026-12-08)
+
+
+### Features
+
+* **platform:** add library subdomain management ([a45df1c](https://github.com/justolise/lms-app/commit/a45df1c56697242ef22d76a5aea92c15e1cf593c))
+
+
+### Bug Fixes
+
+* **deploy:** remove unsupported Render Free shutdown delay ([18222d9](https://github.com/justolise/lms-app/commit/18222d986b18f7a8b6e86d7f802bb614092a130d))
+
 ## [0.14.2](https://github.com/justolise/lms-app/compare/v0.14.1...v0.14.2) (2026-12-08)
 
 
