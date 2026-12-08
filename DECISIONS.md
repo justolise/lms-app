@@ -305,3 +305,11 @@ The following records describe completed foundation work, not completed function
 1. Confirm production hosting, PostgreSQL version, backup/restore arrangements and cross-border data-transfer implications before production use with real member data.
 2. Confirm a concrete retention/deletion schedule and minors' consent/guardian operational process before pilot onboarding.
 3. Confirm the production email/SMS provider credentials, sender identity, delivery monitoring and cost controls before enabling notifications.
+
+
+## Phase 1 — Production reliability
+
+- AUTH-5 uses NestJS `@nestjs/throttler` with a custom Redis storage adapter. Redis sorted sets and a Lua script perform sliding-window pruning, limit checks and hit insertion atomically; Redis server time avoids API-instance clock skew.
+- The initial default is 300 requests per minute per client IP and endpoint. Existing authentication-specific limits override the default on their routes: login 5/minute, membership selection 10/minute, refresh 20/minute, forgot password 3/minute, reset password 5/minute and change password 5/minute.
+- Rate limiting fails closed with HTTP 503 when Redis is unavailable. Liveness and readiness probes are excluded so infrastructure health checks remain reachable.
+- The 300/minute default is an initial operational threshold and must be validated against pilot traffic before production rollout.

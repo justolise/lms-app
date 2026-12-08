@@ -95,46 +95,51 @@ describe('RedisService', () => {
     });
   });
 
-  describe('incrementRateLimit', () => {
+  describe('incrementThrottler', () => {
     beforeEach(() => {
       service = new RedisService();
     });
 
-    it('increments a counter and returns its count and TTL', async () => {
-      const result = await service.incrementRateLimit('auth:login:test', 60000);
+    it('uses one atomic Redis script to enforce a sliding window', async () => {
+      redisMocks.eval.mockResolvedValueOnce([2, 45, 0, 0]);
+
+      const result = await service.incrementThrottler(
+        'hashed-route-key',
+        60000,
+        5,
+        0,
+        'default',
+      );
 
       expect(redisMocks.eval).toHaveBeenCalledOnce();
-
-      const [script, keyCount, redisKey, window] =
+      const [script, keyCount, hitsKey, blockedKey, ttl, limit, blockDuration, member] =
         redisMocks.eval.mock.calls[0];
 
-      expect(script).toContain("redis.call('INCR', KEYS[1])");
-      expect(keyCount).toBe(1);
-      expect(redisKey).toBe('auth:login:test');
-      expect(window).toBe('60000');
-
+      expect(script).toContain("redis.call('ZREMRANGEBYSCORE'");
+      expect(script).toContain("redis.call('TIME')");
+      expect(keyCount).toBe(2);
+      expect(hitsKey).toBe('throttler:default:hashed-route-key:hits');
+      expect(blockedKey).toBe('throttler:default:hashed-route-key:blocked');
+      expect(ttl).toBe('60000');
+      expect(limit).toBe('5');
+      expect(blockDuration).toBe('0');
+      expect(typeof member).toBe('string');
       expect(result).toEqual({
-        count: 2,
-        ttlMs: 45000,
+        totalHits: 2,
+        timeToExpire: 45,
+        isBlocked: false,
+        timeToBlockExpire: 0,
       });
     });
 
-    it('rejects a zero or negative time window', async () => {
-      await expect(
-        service.incrementRateLimit('auth:login:test', 0),
-      ).rejects.toThrow('Rate limit window must be a positive integer');
-
-      await expect(
-        service.incrementRateLimit('auth:login:test', -1000),
-      ).rejects.toThrow('Rate limit window must be a positive integer');
-
+    it('rejects invalid throttler configuration before calling Redis', async () => {
+      await expect(service.incrementThrottler('key', 0, 5, 0, 'default'))
+        .rejects.toThrow('Throttler TTL must be a positive integer');
+      await expect(service.incrementThrottler('key', 1000, -1, 0, 'default'))
+        .rejects.toThrow('Throttler limit must be a non-negative integer');
+      await expect(service.incrementThrottler('key', 1000, 5, -1, 'default'))
+        .rejects.toThrow('Throttler block duration must be a non-negative integer');
       expect(redisMocks.eval).not.toHaveBeenCalled();
-    });
-
-    it('rejects a non-integer time window', async () => {
-      await expect(
-        service.incrementRateLimit('auth:login:test', 1000.5),
-      ).rejects.toThrow('Rate limit window must be a positive integer');
     });
   });
 

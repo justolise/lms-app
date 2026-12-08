@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { DatabaseModule } from '../database/database.module.js';
+import { AccessTokenGuard } from '../common/guards/access-token.guard.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { PasswordModule } from './password/password.module.js';
 import { TokenModule } from './token/token.module.js';
@@ -9,8 +10,6 @@ import { SessionModule } from './session/session.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { OtpService } from './otp/otp.service.js';
-import { AccessTokenGuard } from '../common/guards/access-token.guard.js';
-import { RateLimitGuard } from '../common/guards/rate-limit.guard.js';
 
 @Module({
   imports: [
@@ -21,7 +20,7 @@ import { RateLimitGuard } from '../common/guards/rate-limit.guard.js';
     SessionModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, OtpService, AccessTokenGuard, RateLimitGuard],
-  exports: [AuthService, OtpService, AccessTokenGuard, RateLimitGuard],
+  providers: [AuthService, OtpService, AccessTokenGuard],
+  exports: [AuthService, OtpService, AccessTokenGuard],
 })
 export class AuthModule {}

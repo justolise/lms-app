@@ -1,7 +1,7 @@
 # Commonplace LMS v1.0 Progress
 
 Release: v1.0 MVP — Core Circulation & Platform Administration
-Status reviewed: 23 November 2026
+Status reviewed: 8 December 2026
 
 Status meanings:
 
@@ -90,7 +90,7 @@ A schema foundation, dependency, scaffold or historical test run does not by its
 | AUTH-2 |       P0 |  done  | Admin, librarian, teacher, member, parent and guest roles | Server-side `RolesGuard` and `AccessTokenGuard` enforcing RBAC. 401 unauthenticated, 403 unauthorized. Tenant RLS active.  |
 | AUTH-3 |       P0 |  done  | Password reset by email/SMS OTP                           | 6-digit OTP, Argon2id hash, 15m expiry, 5 attempt limit, anti-enumeration response, atomic consumption, session purge.     |
 | AUTH-4 |       P0 |  done  | Staff-provisioned member accounts                         | Single-add by Admin/Librarian (`POST /api/members`); server-generated temp password; mustChangePassword=true; no CSV.      |
-| AUTH-5 |       P1 |  done  | Session management, device logout, rate limiting          | Token rotation, replay detection, own session list/revocation, Redis-backed rate limiting.                                 |
+| AUTH-5 |       P1 | doing  | Session management, device logout, rate limiting | Session rotation and device controls are implemented. Phase 1 is upgrading per-route Redis throttling to global NestJS throttling with shared Redis sliding-window storage; local and multi-instance verification remain. |
 | PO-1   |       P0 |  done  | Staff User Directory                                      | `GET /api/users` and `GET /api/users/:userId` restricted to Admin/Librarian; safe field projections; directory UI.         |
 | PO-2   |       P0 |  done  | Self-Service Profile                                      | `GET /api/profile` and `PATCH /api/profile` for viewing and updating own profile; whitelisted fields only; role unchanged. |
 | PO-3   |       P0 |  done  | Soft Account Deactivation                                 | `DELETE /api/profile` sets status to SUSPENDED, revokes sessions; transaction-locked last-admin and last-librarian checks. |
@@ -167,3 +167,14 @@ pnpm test
 pnpm --filter @lms/api exec vitest run --config ./vitest.config.e2e.ts test/auth.controller.e2e-spec.ts test/users.controller.e2e-spec.ts
 pnpm -r --if-present build
 ```
+
+
+## Phase 1 — Production reliability (8 December 2026)
+
+| Task | Status | Requirement / notes |
+| --- | --- | --- |
+| Global API rate limiting | doing | AUTH-5. NestJS ThrottlerGuard applies a default limit of 300 requests per minute per client IP and endpoint, backed by shared Redis storage. |
+| Authentication route limits | doing | AUTH-5. Existing login, membership selection, refresh, password-reset and password-change limits are retained as route-specific overrides. |
+| Redis failure behaviour | doing | AUTH-5. Rate limiting fails closed with HTTP 503 when Redis cannot enforce the limit. Health probes are excluded. |
+| Multi-instance integration verification | todo | Verify two API instances share the same Redis counters and rejected requests receive HTTP 429 with Retry-After. |
+| Notification worker reliability and deployment configuration | todo | Remaining Phase 1 work; not changed in this slice. |

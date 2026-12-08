@@ -4,7 +4,60 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { Redis } from 'ioredis';
+
+export interface ThrottlerCounter {
+  totalHits: number;
+  timeToExpire: number;
+  isBlocked: boolean;
+  timeToBlockExpire: number;
+}
+
+const INCREMENT_THROTTLER_SCRIPT = `
+  local ttl = tonumber(ARGV[1])
+  local limit = tonumber(ARGV[2])
+  local blockDuration = tonumber(ARGV[3])
+  local member = ARGV[4]
+
+  local blockedTtl = redis.call('PTTL', KEYS[2])
+  if blockedTtl > 0 then
+    local count = redis.call('ZCARD', KEYS[1])
+    return { count + 1, 0, 1, math.ceil(blockedTtl / 1000) }
+  end
+
+  local time = redis.call('TIME')
+  local now = (tonumber(time[1]) * 1000) + math.floor(tonumber(time[2]) / 1000)
+
+  redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - ttl)
+  local count = redis.call('ZCARD', KEYS[1])
+
+  if count >= limit then
+    local first = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
+    local timeToExpire = ttl
+    if first[2] then
+      timeToExpire = math.max(0, math.ceil((tonumber(first[2]) + ttl - now) / 1000))
+    end
+
+    if blockDuration > 0 then
+      redis.call('SET', KEYS[2], '1', 'PX', blockDuration)
+      return { count + 1, timeToExpire, 1, math.ceil(blockDuration / 1000) }
+    end
+
+    return { count + 1, timeToExpire, 1, timeToExpire }
+  end
+
+  redis.call('ZADD', KEYS[1], now, member)
+  redis.call('PEXPIRE', KEYS[1], ttl)
+
+  local first = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
+  local timeToExpire = ttl
+  if first[2] then
+    timeToExpire = math.max(0, math.ceil((tonumber(first[2]) + ttl - now) / 1000))
+  end
+
+  return { count + 1, timeToExpire, 0, 0 }
+`;
 
 export interface RateLimitCounter {
   count: number;
@@ -122,6 +175,43 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return {
       count: Number(result[0]),
       ttlMs: Math.max(0, Number(result[1])),
+    };
+  }
+
+  async incrementThrottler(
+    key: string,
+    ttl: number,
+    limit: number,
+    blockDuration: number,
+    throttlerName: string,
+  ): Promise<ThrottlerCounter> {
+    if (!Number.isInteger(ttl) || ttl <= 0) {
+      throw new Error('Throttler TTL must be a positive integer');
+    }
+    if (!Number.isInteger(limit) || limit < 0) {
+      throw new Error('Throttler limit must be a non-negative integer');
+    }
+    if (!Number.isInteger(blockDuration) || blockDuration < 0) {
+      throw new Error('Throttler block duration must be a non-negative integer');
+    }
+
+    const redisKey = `throttler:${throttlerName}:${key}`;
+    const result = (await this.client.eval(
+      INCREMENT_THROTTLER_SCRIPT,
+      2,
+      `${redisKey}:hits`,
+      `${redisKey}:blocked`,
+      String(ttl),
+      String(limit),
+      String(blockDuration),
+      randomUUID(),
+    )) as [number, number, number, number];
+
+    return {
+      totalHits: Number(result[0]),
+      timeToExpire: Math.max(0, Number(result[1])),
+      isBlocked: Number(result[2]) === 1,
+      timeToBlockExpire: Math.max(0, Number(result[3])),
     };
   }
 
