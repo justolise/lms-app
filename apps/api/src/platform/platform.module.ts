@@ -11,6 +11,8 @@ import { PlatformBootstrapService } from './bootstrap/bootstrap.service.js';
 import { PlatformAuthGuard } from './guards/platform-auth.guard.js';
 import { PlatformTenantsService } from './tenants/platform-tenants.service.js';
 import { PlatformTenantsController } from './tenants/platform-tenants.controller.js';
+import { PlatformTenantDomainsService } from './tenants/platform-tenant-domains.service.js';
+import { PlatformTenantDomainsController } from './tenants/platform-tenant-domains.controller.js';
 import { PlatformTenantAdminsService } from './tenant-admins/platform-tenant-admins.service.js';
 import { PlatformTenantAdminsController } from './tenant-admins/platform-tenant-admins.controller.js';
 import { PlatformMonitoringService } from './monitoring/platform-monitoring.service.js';
@@ -23,6 +25,7 @@ import { PlatformAuditLogsController } from './audit-logs/platform-audit-logs.co
   controllers: [
     PlatformAuthController,
     PlatformTenantsController,
+    PlatformTenantDomainsController,
     PlatformTenantAdminsController,
     PlatformMonitoringController,
     PlatformAuditLogsController,
@@ -35,6 +38,7 @@ import { PlatformAuditLogsController } from './audit-logs/platform-audit-logs.co
     PlatformBootstrapService,
     PlatformAuthGuard,
     PlatformTenantsService,
+    PlatformTenantDomainsService,
     PlatformTenantAdminsService,
     PlatformMonitoringService,
     PlatformAuditLogsService,
@@ -47,6 +51,7 @@ import { PlatformAuditLogsController } from './audit-logs/platform-audit-logs.co
     PlatformBootstrapService,
     PlatformAuthGuard,
     PlatformTenantsService,
+    PlatformTenantDomainsService,
     PlatformTenantAdminsService,
     PlatformMonitoringService,
     PlatformAuditLogsService,

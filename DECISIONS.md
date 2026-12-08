@@ -23,6 +23,16 @@ This file records product-owner-approved decisions and material technical decisi
 - PostgreSQL full-text search is the intended search approach; catalogue/search implementation remains pending.
 - Use Docker Compose for local supporting services. Current `compose.yaml` starts Redis only; PostgreSQL is provisioned separately.
 
+## Approved library subdomain decision
+
+- Each library receives at most one platform-managed subdomain derived from its existing tenant slug: `<slug>.complace.co.ke`.
+- Domain registration begins in `PENDING_DNS`; it becomes `ACTIVE` only after an operator has manually verified DNS and HTTPS and a Platform Super Admin activates it.
+- DNS remains authoritative in Cloudflare. The hostname is added manually to the existing Vercel project, and the exact DNS target supplied by Vercel is used; no target is hardcoded.
+- The platform domain registry is global routing metadata, not tenant member data. Tenant membership, access-token tenant claims, and PostgreSQL RLS remain the authorization boundary.
+- Unknown, disabled, pending, or suspended-tenant hostnames fail closed. Existing `/libraries/:slug` routes remain supported.
+- Domain records are disabled rather than deleted so lifecycle changes remain auditable.
+- This is an explicitly approved additional capability; no new requirement ID is inferred.
+
 ## Database and tenant isolation decisions
 
 - Use UUID primary keys.

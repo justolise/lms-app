@@ -1,0 +1,161 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { and, eq } from 'drizzle-orm';
+import { DatabaseService } from '../../database/database.service.js';
+import { libraryDomains, platformAuditLogs, tenants } from '../../database/schema.js';
+
+const DOMAIN_SUFFIX = 'complace.co.ke';
+
+@Injectable()
+export class PlatformTenantDomainsService {
+  constructor(private readonly database: DatabaseService) {}
+
+  private hostnameForSlug(slug: string): string {
+    const hostname = `${slug.trim().toLowerCase()}.${DOMAIN_SUFFIX}`;
+    if (
+      hostname.length > 253 ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.complace\.co\.ke$/.test(hostname)
+    ) {
+      throw new BadRequestException('The tenant slug cannot form a valid ComPlace subdomain');
+    }
+    return hostname;
+  }
+
+  async register(tenantId: string, actorId: string) {
+    try {
+      return await this.database.db.transaction(async (tx) => {
+        const [tenant] = await tx
+          .select({ id: tenants.id, slug: tenants.slug })
+          .from(tenants)
+          .where(eq(tenants.id, tenantId))
+          .limit(1);
+
+        if (!tenant) throw new NotFoundException('Library tenant not found');
+
+        const hostname = this.hostnameForSlug(tenant.slug);
+        const [existing] = await tx
+          .select({ id: libraryDomains.id })
+          .from(libraryDomains)
+          .where(
+            and(
+              eq(libraryDomains.tenantId, tenantId),
+              eq(libraryDomains.hostname, hostname),
+            ),
+          )
+          .limit(1);
+
+        if (existing) {
+          throw new ConflictException('A subdomain is already registered for this library');
+        }
+
+        const [domain] = await tx
+          .insert(libraryDomains)
+          .values({ tenantId, hostname, status: 'PENDING_DNS' })
+          .returning();
+
+        await tx.insert(platformAuditLogs).values({
+          actorId,
+          action: 'LIBRARY_DOMAIN_REGISTERED',
+          entityType: 'LIBRARY_DOMAIN',
+          entityId: domain.id,
+          metadata: { tenantId, hostname, status: domain.status },
+        });
+
+        return domain;
+      });
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === '23505'
+      ) {
+        throw new ConflictException('This subdomain is already registered');
+      }
+      throw error;
+    }
+  }
+
+  async list(tenantId: string) {
+    const [tenant] = await this.database.db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1);
+    if (!tenant) throw new NotFoundException('Library tenant not found');
+
+    return this.database.db
+      .select()
+      .from(libraryDomains)
+      .where(eq(libraryDomains.tenantId, tenantId));
+  }
+
+  async updateStatus(
+    tenantId: string,
+    domainId: string,
+    status: 'ACTIVE' | 'DISABLED',
+    actorId: string,
+  ) {
+    return this.database.db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({
+          id: libraryDomains.id,
+          hostname: libraryDomains.hostname,
+          status: libraryDomains.status,
+          tenantStatus: tenants.status,
+        })
+        .from(libraryDomains)
+        .innerJoin(tenants, eq(libraryDomains.tenantId, tenants.id))
+        .where(
+          and(
+            eq(libraryDomains.id, domainId),
+            eq(libraryDomains.tenantId, tenantId),
+          ),
+        )
+        .limit(1);
+
+      if (!existing) throw new NotFoundException('Library subdomain not found');
+      if (status === 'ACTIVE' && existing.tenantStatus !== 'ACTIVE') {
+        throw new BadRequestException('A suspended library subdomain cannot be activated');
+      }
+      if (existing.status === status) return existing;
+
+      const now = new Date();
+      const [updated] = await tx
+        .update(libraryDomains)
+        .set({
+          status,
+          activatedAt: status === 'ACTIVE' ? now : null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(libraryDomains.id, domainId),
+            eq(libraryDomains.tenantId, tenantId),
+          ),
+        )
+        .returning();
+
+      await tx.insert(platformAuditLogs).values({
+        actorId,
+        action: status === 'ACTIVE'
+          ? 'LIBRARY_DOMAIN_ACTIVATED'
+          : 'LIBRARY_DOMAIN_DISABLED',
+        entityType: 'LIBRARY_DOMAIN',
+        entityId: domainId,
+        metadata: {
+          tenantId,
+          hostname: existing.hostname,
+          previousStatus: existing.status,
+          newStatus: status,
+        },
+      });
+
+      return updated;
+    });
+  }
+}

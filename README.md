@@ -140,6 +140,15 @@ Full traceability: [`PROGRESS.md`](PROGRESS.md) · [`docs/requirements-traceabil
 
 ---
 
+## Library subdomains (implementation in progress)
+
+Each library's hostname is derived from its tenant slug (for example,
+`greenfield.complace.co.ke`). Platform Super Admin registers it as
+`PENDING_DNS`, DNS and HTTPS are configured manually through Cloudflare and
+Vercel, and the domain is activated only after verification. The hostname is
+routing metadata only; tenant membership and RLS continue to enforce access.
+Existing `/libraries/:slug` routes remain available.
+
 ## Completed Features
 
 ### Authentication & Access Control

@@ -1,3 +1,4 @@
+import { ResolveLibraryHostnameDto } from './dto/resolve-library-hostname.dto.js';
 import {
   Body,
   Controller,
@@ -30,6 +31,11 @@ import {
 @Controller(['public', 'api/public'])
 export class PublicController {
   constructor(private readonly publicService: PublicService) {}
+
+  @Get('tenant/resolve')
+  async resolveTenantByHostname(@Query() query: ResolveLibraryHostnameDto) {
+    return this.publicService.resolveTenantByHostname(query.hostname);
+  }
 
   // ─── Public Libraries Directory ───────────────────────────────────────────
 
