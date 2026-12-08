@@ -28,5 +28,5 @@
     "tailwindcss": "4.3.5",
     "typescript": "^7"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.26.0"
 }
