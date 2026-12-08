@@ -238,8 +238,9 @@ The services will be available at:
 
 #### Prerequisites
 
-- **Node.js** 22+ (v24 recommended)
-- **pnpm** 10+ (`npm install -g pnpm`)
+- **Node.js** 26 LTS (matches CI and Docker runtime)
+- **pnpm** 12.26.0 (`npm install --global pnpm@12.26.0`; matches the committed lockfile)
+- **CI actions**: checkout v7, setup-node v7, pnpm/action-setup v6
 - **Docker Engine** (for local PostgreSQL & Redis)
 
 #### 1. Clone & install
