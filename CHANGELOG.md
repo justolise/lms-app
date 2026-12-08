@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.14.2](https://github.com/justolise/lms-app/compare/v0.14.1...v0.14.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **build:** align web TypeScript with Nest-compatible v6 ([039a186](https://github.com/justolise/lms-app/commit/039a18660ef2f0a5445ed692f47fe2134b20a872))
+* **build:** pin workspace TypeScript to Nest-compatible v6 ([b36a12a](https://github.com/justolise/lms-app/commit/b36a12ab9e2a80699dd5b3c0771e6fa921931fda))
+* **build:** resolve NestJS TypeScript compiler version ([75b0ecb](https://github.com/justolise/lms-app/commit/75b0ecb5fc83377f04441f3b05df22f69ad8fabb))
+* **deps:** keep NestJS on compatible TypeScript 6 ([7dfaa77](https://github.com/justolise/lms-app/commit/7dfaa7797f6bd16afb90bba27e4751e853870d02))
+* **deps:** resolve all workspaces to TypeScript 6 ([03db157](https://github.com/justolise/lms-app/commit/03db157513df81f9e0a881518868cd2b21da011b))
+* **deps:** resolve NestJS schematics with TypeScript 6 ([c4b67fa](https://github.com/justolise/lms-app/commit/c4b67fa2bbd260b970f651e4eec4b906982f5216))
+
+
+### Documentation
+
+* correct pnpm version in setup instructions ([89c5e93](https://github.com/justolise/lms-app/commit/89c5e9337b36cd5dc9fdffddc71d9c06c02441d9))
+
+## [0.14.1](https://github.com/justolise/lms-app/compare/v0.14.0...v0.14.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** keep pnpm aligned with committed lockfile ([06ea14f](https://github.com/justolise/lms-app/commit/06ea14f06bac92fbc5d1c38729ec8bf03f80e02b))
+* **ci:** keep pnpm aligned with committed lockfile ([b9d0a26](https://github.com/justolise/lms-app/commit/b9d0a26c66f869484a52325f08415ae63767504e))
+* **ci:** keep pnpm aligned with committed lockfile ([f5bca26](https://github.com/justolise/lms-app/commit/f5bca26aab9472ac7fb81fdf790682353ae3a985))
+* **ci:** keep pnpm aligned with committed lockfile ([2758641](https://github.com/justolise/lms-app/commit/27586417c663efc1e4cefe7d31f870877f893200))
+* **ci:** keep pnpm aligned with committed lockfile ([431138a](https://github.com/justolise/lms-app/commit/431138ae8fc0b43088248b94a7149e5d7235347d))
+* **ci:** keep pnpm aligned with committed lockfile ([3d25814](https://github.com/justolise/lms-app/commit/3d25814be0ce3b23136030521b8a74dfb22908b8))
+* **ci:** keep pnpm CLI in sync with committed lockfile ([6fefb05](https://github.com/justolise/lms-app/commit/6fefb05b0486126474385e09729d25439edc35ed))
+* **ci:** keep pnpm CLI in sync with committed lockfile ([fc20045](https://github.com/justolise/lms-app/commit/fc200455528c671ae64932037a6268c590e706aa))
+* **ci:** keep pnpm CLI in sync with committed lockfile ([02eb264](https://github.com/justolise/lms-app/commit/02eb26432302e45ab4df5f021146e6bbbda4a11e))
+* **ci:** keep pnpm CLI in sync with committed lockfile ([e4f966d](https://github.com/justolise/lms-app/commit/e4f966d0034429a9b9b964035f74fcd91bdfc8ca))
+* **ci:** keep pnpm CLI in sync with committed lockfile ([99817b0](https://github.com/justolise/lms-app/commit/99817b0bed8dd8d2fa15d34c8fd4be2c14a6206b))
+* **ci:** keep pnpm CLI in sync with committed lockfile ([509a08d](https://github.com/justolise/lms-app/commit/509a08d0138c832ccfe01ec10b0eee62f58227f8))
+* **deps:** preserve complete pnpm lockfile formatting ([32cd0b4](https://github.com/justolise/lms-app/commit/32cd0b4bf91dd36196fcb231e19caba7bd2505d6))
+
+
+### Documentation
+
+* document the updated Node and pnpm toolchain ([3f2da76](https://github.com/justolise/lms-app/commit/3f2da76f997145f8eecf5fe7273c858ff192db15))
+* record the refreshed CI action baseline ([ce80430](https://github.com/justolise/lms-app/commit/ce80430a28d387c3a1e344eac851c4c823ad0b76))
+
 ## [0.14.0](https://github.com/justolise/lms-app/compare/v0.13.0...v0.14.0) (2026-12-08)
 
 

@@ -1,8 +1,8 @@
 {
   "name": "lms",
-  "version": "0.14.0",
+  "version": "0.14.2",
   "private": true,
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22"
   },
@@ -14,6 +14,7 @@
     "seed": "pnpm --filter @lms/api seed"
   },
   "overrides": {
-    "esbuild": ">=0.25.0"
+    "esbuild": ">=0.25.0",
+    "typescript": "6.0.3"
   }
 }
