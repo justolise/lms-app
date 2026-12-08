@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.2](https://github.com/justolise/lms-app/compare/v0.14.1...v0.14.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **build:** align web TypeScript with Nest-compatible v6 ([039a186](https://github.com/justolise/lms-app/commit/039a18660ef2f0a5445ed692f47fe2134b20a872))
+* **build:** pin workspace TypeScript to Nest-compatible v6 ([b36a12a](https://github.com/justolise/lms-app/commit/b36a12ab9e2a80699dd5b3c0771e6fa921931fda))
+* **build:** resolve NestJS TypeScript compiler version ([75b0ecb](https://github.com/justolise/lms-app/commit/75b0ecb5fc83377f04441f3b05df22f69ad8fabb))
+* **deps:** keep NestJS on compatible TypeScript 6 ([7dfaa77](https://github.com/justolise/lms-app/commit/7dfaa7797f6bd16afb90bba27e4751e853870d02))
+* **deps:** resolve all workspaces to TypeScript 6 ([03db157](https://github.com/justolise/lms-app/commit/03db157513df81f9e0a881518868cd2b21da011b))
+* **deps:** resolve NestJS schematics with TypeScript 6 ([c4b67fa](https://github.com/justolise/lms-app/commit/c4b67fa2bbd260b970f651e4eec4b906982f5216))
+
+
+### Documentation
+
+* correct pnpm version in setup instructions ([89c5e93](https://github.com/justolise/lms-app/commit/89c5e9337b36cd5dc9fdffddc71d9c06c02441d9))
+
 ## [0.14.1](https://github.com/justolise/lms-app/compare/v0.14.0...v0.14.1) (2026-12-08)
 
 
