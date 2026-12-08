@@ -3,9 +3,12 @@ import { sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema.js';
+import { libraryDomains } from './library-domains.schema.js';
+
+const fullSchema = { ...schema, libraryDomains };
 
 export type DatabaseTransaction = Parameters<
-  Parameters<NodePgDatabase<typeof schema>['transaction']>[0]
+  Parameters<NodePgDatabase<typeof fullSchema>['transaction']>[0]
 >[0];
 
 @Injectable()
@@ -27,7 +30,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       connectionTimeoutMillis: 5_000,
     });
 
-    this.db = drizzle(this.pool, { schema });
+    this.db = drizzle(this.pool, { schema: fullSchema });
   }
 
   async withTenant<T>(
