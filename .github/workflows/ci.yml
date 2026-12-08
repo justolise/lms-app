@@ -30,6 +30,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify workspace TypeScript compiler versions
+        run: |
+          pnpm --filter @lms/api exec node -e "const ts = require('typescript'); if (ts.version !== '6.0.3') process.exit(1); console.log('API TypeScript:', ts.version)"
+          pnpm --filter @lms/web exec node -e "const ts = require('typescript'); if (ts.version !== '6.0.3') process.exit(1); console.log('Web TypeScript:', ts.version)"
+
       - name: Lint
         run: pnpm lint
 
