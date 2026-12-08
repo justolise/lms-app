@@ -13,6 +13,14 @@ Status meanings:
 
 A schema foundation, dependency, scaffold or historical test run does not by itself make a functional requirement `done`. Re-run checks before relying on test counts.
 
+## Approved additional capability — Library subdomains
+
+| Task | Status | Notes |
+| --- | --- | --- |
+| Backend domain registry and management API | doing | Branch `feat/library-subdomains-backend`; schema, migration and Platform Super Admin endpoints are being implemented. |
+| Public hostname resolution | doing | Active hostname resolves only when both the domain and tenant are ACTIVE. |
+| Frontend hostname routing and DNS/Vercel onboarding | todo | Planned after backend verification; DNS and Vercel registration remain manual. |
+
 ## Phase 0 — Foundations
 
 | Task                                     | Status | Notes                                                                                                                                               |
