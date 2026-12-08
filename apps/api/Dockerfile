@@ -5,7 +5,7 @@ FROM node:26-alpine AS builder
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@12.26.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.21.0 --activate
 
 # Copy root workspace configurations
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
