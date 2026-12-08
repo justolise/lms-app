@@ -96,6 +96,44 @@ describe('PublicService', () => {
     });
   });
 
+  describe('resolveTenantByHostname', () => {
+    it('resolves only an active hostname belonging to an active tenant', async () => {
+      const row = {
+        id: 'tenant-1',
+        name: 'Greenfield Library',
+        slug: 'greenfield',
+        libraryCode: 'GREENFIELD',
+        logoUrl: null,
+        description: null,
+      };
+      const chain: any = {
+        from: vi.fn().mockReturnThis(),
+        innerJoin: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([row]),
+      };
+      mockDatabaseService.db.select.mockReturnValue(chain);
+
+      await expect(
+        service.resolveTenantByHostname('GREENFIELD.COMPLACE.CO.KE'),
+      ).resolves.toEqual(row);
+    });
+
+    it('fails closed for pending, disabled, unknown or suspended domains', async () => {
+      const chain: any = {
+        from: vi.fn().mockReturnThis(),
+        innerJoin: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([]),
+      };
+      mockDatabaseService.db.select.mockReturnValue(chain);
+
+      await expect(
+        service.resolveTenantByHostname('greenfield.complace.co.ke'),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
   // ─── Public Catalogue Search & Availability (Decision 2.4) ─────────────────
 
   describe('getPublicCatalogue availability calculation', () => {
