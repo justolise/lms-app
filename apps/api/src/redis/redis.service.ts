@@ -59,23 +59,6 @@ const INCREMENT_THROTTLER_SCRIPT = `
   return { count + 1, timeToExpire, 0, 0 }
 `;
 
-export interface RateLimitCounter {
-  count: number;
-  ttlMs: number;
-}
-
-const INCREMENT_RATE_LIMIT_SCRIPT = `
-  local current = redis.call('INCR', KEYS[1])
-
-  if current == 1 then
-    redis.call('PEXPIRE', KEYS[1], ARGV[1])
-  end
-
-  local ttl = redis.call('PTTL', KEYS[1])
-
-  return { current, ttl }
-`;
-
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
@@ -155,27 +138,6 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   async ping(): Promise<string> {
     return this.client.ping();
-  }
-
-  async incrementRateLimit(
-    key: string,
-    windowMs: number,
-  ): Promise<RateLimitCounter> {
-    if (!Number.isInteger(windowMs) || windowMs <= 0) {
-      throw new Error('Rate limit window must be a positive integer');
-    }
-
-    const result = (await this.client.eval(
-      INCREMENT_RATE_LIMIT_SCRIPT,
-      1,
-      key,
-      String(windowMs),
-    )) as [number, number];
-
-    return {
-      count: Number(result[0]),
-      ttlMs: Math.max(0, Number(result[1])),
-    };
   }
 
   async incrementThrottler(
