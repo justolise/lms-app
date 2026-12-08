@@ -18,7 +18,7 @@ export class PlatformTenantDomainsService {
     const hostname = `${slug.trim().toLowerCase()}.${DOMAIN_SUFFIX}`;
     if (
       hostname.length > 253 ||
-      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.complace\\.co\\.ke$/.test(hostname)
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.complace\.co\.ke$/.test(hostname)
     ) {
       throw new BadRequestException('The tenant slug cannot form a valid ComPlace subdomain');
     }
