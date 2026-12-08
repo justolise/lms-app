@@ -35,7 +35,6 @@ services:
     dockerContext: .
     healthCheckPath: /health/live
     autoDeployTrigger: checksPass
-    maxShutdownDelaySeconds: 60
     envVars:
       - key: NODE_ENV
         value: production
