@@ -26,11 +26,16 @@ jobs:
           node-version: 26
 
       - name: Regenerate lockfile metadata
-        run: pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+        run: |
+          cp pnpm-lock.yaml pnpm-lock-before.yaml
+          pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+          cp pnpm-lock.yaml pnpm-lock-after.yaml
 
-      - name: Upload regenerated lockfile
+      - name: Upload lockfile comparison
         uses: actions/upload-artifact@v7
         with:
-          name: pnpm-lockfile-12.26
-          path: pnpm-lock.yaml
+          name: pnpm-lockfile-12.26-comparison
+          path: |
+            pnpm-lock-before.yaml
+            pnpm-lock-after.yaml
           if-no-files-found: error
