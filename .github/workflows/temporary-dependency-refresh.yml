@@ -1,0 +1,59 @@
+name: Regenerate and verify dependency lockfile
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-and-verify:
+    if: github.event.pull_request.head.ref == 'fix/typescript-compiler-resolution'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.26.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Regenerate lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Verify frozen installation
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify API TypeScript version
+        run: pnpm --filter @lms/api exec node -e "const ts = require('typescript'); if (ts.version !== '6.0.3') process.exit(1); console.log('API TypeScript:', ts.version)"
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Commit regenerated lockfile
+        run: |
+          if ! git diff --quiet -- pnpm-lock.yaml; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pnpm-lock.yaml
+            git commit -m "fix(deps): regenerate lockfile with TypeScript 6"
+            git push
+          fi
