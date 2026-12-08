@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { DatabaseService } from '../database/database.service.js';
+import { libraryDomains } from '../database/library-domains.schema.js';
 import { RedisService } from '../redis/redis.service.js';
 import {
   tenants,
@@ -139,6 +140,35 @@ export class PublicService {
   async resolveTenantId(libraryCode?: string): Promise<string> {
     const tenant = await this.resolveTenantBySlug(libraryCode);
     return tenant.id;
+  }
+
+  async resolveTenantByHostname(hostname: string) {
+    const cleanHostname = hostname.trim().toLowerCase();
+    const [row] = await this.database.db
+      .select({
+        id: tenants.id,
+        name: tenants.name,
+        slug: tenants.slug,
+        libraryCode: tenants.libraryCode,
+        logoUrl: tenants.logoUrl,
+        description: tenants.description,
+      })
+      .from(libraryDomains)
+      .innerJoin(tenants, eq(libraryDomains.tenantId, tenants.id))
+      .where(
+        and(
+          eq(libraryDomains.hostname, cleanHostname),
+          eq(libraryDomains.status, 'ACTIVE'),
+          eq(tenants.status, 'ACTIVE'),
+        ),
+      )
+      .limit(1);
+
+    if (!row) {
+      throw new NotFoundException('No active library is available for this hostname');
+    }
+
+    return row;
   }
 
   // ─── Public Libraries Directory ───────────────────────────────────────────
