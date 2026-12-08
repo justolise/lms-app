@@ -1487,6 +1487,4 @@ export const platformAuditLogs = pgTable(
 export type PlatformAuditLog = typeof platformAuditLogs.$inferSelect;
 export type NewPlatformAuditLog = typeof platformAuditLogs.$inferInsert;
 
-
-
-
+export { libraryDomains, libraryDomainStatusEnum } from './library-domains.schema.js';
