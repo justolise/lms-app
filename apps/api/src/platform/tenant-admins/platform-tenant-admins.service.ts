@@ -110,6 +110,19 @@ export class PlatformTenantAdminsService {
         );
       }
 
+      if (normalizedPhone) {
+        const existingPhone = await this.identityLookupService.findIdentity(
+          'PHONE',
+          normalizedPhone,
+        );
+
+        if (existingPhone.some((cand) => cand.tenantId === tenantId)) {
+          throw new ConflictException(
+            `A user with phone "${dto.phone}" already exists in this library.`,
+          );
+        }
+      }
+
       // Insert tenant user
       const [user] = await tx
         .insert(users)

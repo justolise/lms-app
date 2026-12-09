@@ -222,6 +222,28 @@ describe('PlatformTenantAdminsService', () => {
         }),
       ).rejects.toThrow(ConflictException);
     });
+
+    it('should reject if phone number already exists in this tenant', async () => {
+      mockDb.select.mockReturnValue({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([
+          { id: 'tenant-123', name: 'Nairobi Library', status: 'ACTIVE' },
+        ]),
+      });
+
+      mockIdentityLookupService.findIdentity
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ tenantId: 'tenant-123', userId: 'other-user' }]);
+
+      await expect(
+        service.provisionTenantAdmin('tenant-123', {
+          email: 'newadmin@nairobilibrary.org',
+          phone: '+254102880577',
+          fullName: 'New Admin',
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
   });
 
   describe('resetAdminPassword', () => {
