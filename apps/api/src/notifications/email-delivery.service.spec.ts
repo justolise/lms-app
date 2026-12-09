@@ -17,10 +17,12 @@ describe('EmailDeliveryService (NOT-1)', () => {
 
 	afterEach(() => {
 		process.env = originalEnv;
+		vi.unstubAllGlobals();
 		vi.clearAllMocks();
 	});
 
-	it('should log mock email in development when SMTP_HOST is unset', async () => {
+	it('should log mock email in development when no email provider is configured', async () => {
+		delete process.env.RESEND_API_KEY;
 		delete process.env.SMTP_HOST;
 		process.env.NODE_ENV = 'development';
 
@@ -29,13 +31,64 @@ describe('EmailDeliveryService (NOT-1)', () => {
 		).resolves.toBeUndefined();
 	});
 
-	it('should throw ServiceUnavailableException in production when SMTP_HOST is unset', async () => {
+	it('should throw ServiceUnavailableException in production when no email provider is configured', async () => {
+		delete process.env.RESEND_API_KEY;
 		delete process.env.SMTP_HOST;
 		process.env.NODE_ENV = 'production';
 
 		await expect(
 			service.sendEmail('test@example.com', 'Subject', 'Body content'),
 		).rejects.toThrow(ServiceUnavailableException);
+	});
+
+	it('should send email via Resend HTTPS API when RESEND_API_KEY is configured', async () => {
+		process.env.RESEND_API_KEY = 're_test_123';
+		process.env.RESEND_FROM = 'ComPlace <noreply@complace.co.ke>';
+
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			text: async () => '{"id":"email_123"}',
+		});
+		vi.stubGlobal('fetch', fetchMock);
+
+		await service.sendEmail(
+			'patron@example.com',
+			'Hold Ready',
+			'Your book is ready',
+		);
+
+		expect(fetchMock).toHaveBeenCalledWith('https://api.resend.com/emails', {
+			method: 'POST',
+			headers: {
+				Authorization: 'Bearer re_test_123',
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				from: 'ComPlace <noreply@complace.co.ke>',
+				to: ['patron@example.com'],
+				subject: 'Hold Ready',
+				text: 'Your book is ready',
+			}),
+		});
+		expect(nodemailer.createTransport).not.toHaveBeenCalled();
+	});
+
+	it('should throw an error when Resend API returns a non-OK response', async () => {
+		process.env.RESEND_API_KEY = 're_test_123';
+		process.env.RESEND_FROM = 'noreply@complace.co.ke';
+
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: false,
+			status: 403,
+			statusText: 'Forbidden',
+			text: async () => '{"message":"Domain not verified"}',
+		});
+		vi.stubGlobal('fetch', fetchMock);
+
+		await expect(
+			service.sendEmail('patron@example.com', 'Hold Ready', 'Body'),
+		).rejects.toThrow('Resend email delivery failed (403)');
 	});
 
 	it('should send email using nodemailer when SMTP_HOST is configured', async () => {

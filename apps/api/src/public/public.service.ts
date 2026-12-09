@@ -505,7 +505,9 @@ export class PublicService {
     recipientEmail: string,
   ): Promise<boolean> {
     try {
-      const emailConfigured = Boolean(process.env.SMTP_HOST);
+      const emailConfigured = Boolean(
+        process.env.RESEND_API_KEY || process.env.SMTP_HOST,
+      );
 
       if (!emailConfigured) {
         this.logger.log(

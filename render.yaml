@@ -78,8 +78,12 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         value: https://complace.co.ke
 
-      # Notification delivery: Africa's Talking uses HTTPS and is compatible
-      # with Render Free. The sender ID is optional if the account does not use one.
+      # Notification delivery: Resend (HTTPS) and Africa's Talking (HTTPS)
+      # are compatible with Render Free (outbound SMTP ports 25/465/587 are blocked).
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
       - key: AFRICASTALKING_USERNAME
         sync: false
       - key: AFRICASTALKING_API_KEY

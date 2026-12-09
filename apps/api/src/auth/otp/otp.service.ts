@@ -292,7 +292,9 @@ export class OtpService {
       return;
     }
 
-    const emailConfigured = Boolean(process.env.SMTP_HOST);
+    const emailConfigured = Boolean(
+      process.env.RESEND_API_KEY || process.env.SMTP_HOST,
+    );
     const smsConfigured = Boolean(process.env.AFRICASTALKING_API_KEY);
 
     if (channel === 'EMAIL' && !emailConfigured) {

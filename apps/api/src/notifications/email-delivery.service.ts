@@ -5,12 +5,45 @@ import {
 } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 
+const RESEND_API_URL = 'https://api.resend.com/emails';
+
 @Injectable()
 export class EmailDeliveryService {
 	private readonly logger = new Logger(EmailDeliveryService.name);
 
 	async sendEmail(to: string, subject: string, body: string): Promise<void> {
-		const smtpHost = process.env.SMTP_HOST;
+		const resendApiKey = process.env.RESEND_API_KEY?.trim();
+		const smtpHost = process.env.SMTP_HOST?.trim();
+		const from =
+			process.env.RESEND_FROM?.trim() ||
+			process.env.SMTP_FROM?.trim() ||
+			'noreply@lms.local';
+
+		if (resendApiKey) {
+			const response = await fetch(RESEND_API_URL, {
+				method: 'POST',
+				headers: {
+					Authorization: `Bearer ${resendApiKey}`,
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({
+					from,
+					to: [to],
+					subject,
+					text: body,
+				}),
+			});
+
+			if (!response.ok) {
+				const errorBody = await response.text().catch(() => '');
+				throw new Error(
+					`Resend email delivery failed (${response.status}): ${errorBody || response.statusText}`,
+				);
+			}
+
+			this.logger.log(`Email sent via Resend to ${to}: ${subject}`);
+			return;
+		}
 
 		if (!smtpHost) {
 			if (process.env.NODE_ENV !== 'production') {
@@ -36,8 +69,6 @@ export class EmailDeliveryService {
 						}
 					: undefined,
 		});
-
-		const from = process.env.SMTP_FROM ?? 'noreply@lms.local';
 
 		await transporter.sendMail({ from, to, subject, text: body });
 
