@@ -37,7 +37,10 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       throw new Error('REDIS_URL is required');
     }
 
+    const keyPrefix = process.env.REDIS_KEY_PREFIX?.trim() || undefined;
+
     this.client = new Redis(redisUrl, {
+      keyPrefix,
       lazyConnect: true,
       connectTimeout: 3000,
       maxRetriesPerRequest: 1,

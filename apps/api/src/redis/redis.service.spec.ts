@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const redisConstructorSpy = vi.hoisted(() => vi.fn());
+
 const redisMocks = vi.hoisted(() => ({
   connect: vi.fn(),
   ping: vi.fn(),
@@ -17,7 +19,8 @@ const redisMocks = vi.hoisted(() => ({
 
 vi.mock('ioredis', () => ({
   Redis: class {
-    constructor() {
+    constructor(url: string, options: Record<string, unknown>) {
+      redisConstructorSpy(url, options);
       return redisMocks;
     }
   },
@@ -49,6 +52,28 @@ describe('RedisService', () => {
       vi.stubEnv('REDIS_URL', '');
 
       expect(() => new RedisService()).toThrow('REDIS_URL is required');
+    });
+
+    it('passes keyPrefix when REDIS_KEY_PREFIX is configured', () => {
+      vi.stubEnv('REDIS_KEY_PREFIX', ' complace: ');
+
+      new RedisService();
+
+      expect(redisConstructorSpy).toHaveBeenCalledWith(
+        'redis://127.0.0.1:6379',
+        expect.objectContaining({ keyPrefix: 'complace:' }),
+      );
+    });
+
+    it('omits keyPrefix when REDIS_KEY_PREFIX is blank', () => {
+      vi.stubEnv('REDIS_KEY_PREFIX', '   ');
+
+      new RedisService();
+
+      expect(redisConstructorSpy).toHaveBeenCalledWith(
+        'redis://127.0.0.1:6379',
+        expect.objectContaining({ keyPrefix: undefined }),
+      );
     });
   });
 
