@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module.js';
 import { RedisModule } from '../redis/redis.module.js';
 import { IdentityModule } from '../auth/identity/identity.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { PlatformMfaService } from './auth/platform-mfa.service.js';
 import { PlatformTokenService } from './auth/platform-token.service.js';
 import { PlatformSessionService } from './auth/platform-session.service.js';
@@ -21,7 +22,7 @@ import { PlatformAuditLogsService } from './audit-logs/platform-audit-logs.servi
 import { PlatformAuditLogsController } from './audit-logs/platform-audit-logs.controller.js';
 
 @Module({
-  imports: [DatabaseModule, RedisModule, IdentityModule],
+  imports: [DatabaseModule, RedisModule, IdentityModule, NotificationsModule],
   controllers: [
     PlatformAuthController,
     PlatformTenantsController,

@@ -26,6 +26,9 @@ describe('PlatformTenantAdminsService', () => {
     findIdentity: ReturnType<typeof vi.fn>;
     syncIdentityInTransaction: ReturnType<typeof vi.fn>;
   };
+  let mockEmailDeliveryService: {
+    sendEmail: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     mockDb = {
@@ -50,11 +53,15 @@ describe('PlatformTenantAdminsService', () => {
       findIdentity: vi.fn().mockResolvedValue([]),
       syncIdentityInTransaction: vi.fn().mockResolvedValue(undefined),
     };
+    mockEmailDeliveryService = {
+      sendEmail: vi.fn().mockResolvedValue(undefined),
+    };
 
     service = new PlatformTenantAdminsService(
       mockDatabase as any,
       mockIdentityService as any,
       mockIdentityLookupService as any,
+      mockEmailDeliveryService as any,
     );
   });
 
@@ -65,7 +72,12 @@ describe('PlatformTenantAdminsService', () => {
         from: vi.fn().mockReturnThis(),
         where: vi.fn().mockReturnThis(),
         limit: vi.fn().mockResolvedValue([
-          { id: 'tenant-123', name: 'Nairobi Library', status: 'ACTIVE' },
+          {
+            id: 'tenant-123',
+            name: 'Nairobi Library',
+            slug: 'nairobi-library',
+            status: 'ACTIVE',
+          },
         ]),
       });
 
@@ -109,12 +121,68 @@ describe('PlatformTenantAdminsService', () => {
       expect(result.email).toBe('jane@nairobilibrary.org');
       expect(result.mustChangePassword).toBe(true);
       expect(result.temporaryPassword).toBeDefined();
+      expect(result.onboardingEmailSent).toBe(true);
 
       expect(mockDatabase.withTenant).toHaveBeenCalledWith(
         'tenant-123',
         expect.any(Function),
       );
       expect(mockIdentityLookupService.syncIdentityInTransaction).toHaveBeenCalled();
+      expect(mockEmailDeliveryService.sendEmail).toHaveBeenCalledWith(
+        'jane@nairobilibrary.org',
+        'Your Nairobi Library Library Admin Account',
+        expect.stringContaining(result.temporaryPassword),
+      );
+    });
+
+    it('should still succeed if onboarding email delivery fails', async () => {
+      mockDb.select.mockReturnValue({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([
+          {
+            id: 'tenant-123',
+            name: 'Nairobi Library',
+            slug: 'nairobi-library',
+            status: 'ACTIVE',
+          },
+        ]),
+      });
+
+      mockTx.insert
+        .mockReturnValueOnce({
+          values: vi.fn().mockReturnValue({
+            returning: vi.fn().mockResolvedValue([
+              {
+                id: 'admin-user-id',
+                tenantId: 'tenant-123',
+                fullName: 'Jane Librarian',
+                role: 'ADMIN',
+                status: 'ACTIVE',
+                mustChangePassword: true,
+              },
+            ]),
+          }),
+        })
+        .mockReturnValueOnce({
+          values: vi.fn().mockResolvedValue([{}]),
+        });
+
+      mockDb.insert.mockReturnValue({
+        values: vi.fn().mockResolvedValue([{}]),
+      });
+
+      mockEmailDeliveryService.sendEmail.mockRejectedValue(
+        new Error('Resend unavailable'),
+      );
+
+      const result = await service.provisionTenantAdmin('tenant-123', {
+        email: 'jane@nairobilibrary.org',
+        fullName: 'Jane Librarian',
+      });
+
+      expect(result.userId).toBe('admin-user-id');
+      expect(result.onboardingEmailSent).toBe(false);
     });
 
     it('should reject provisioning for a suspended tenant', async () => {

@@ -19,6 +19,7 @@ import {
 } from '../../database/schema.js';
 import { IdentityService } from '../../auth/identity/identity.service.js';
 import { IdentityLookupService } from '../../auth/identity/identity-lookup.service.js';
+import { EmailDeliveryService } from '../../notifications/email-delivery.service.js';
 import type { ProvisionTenantAdminDto } from './dto/platform-tenant-admins.dto.js';
 
 export interface ProvisionedAdminResult {
@@ -28,6 +29,7 @@ export interface ProvisionedAdminResult {
   fullName: string;
   temporaryPassword: string;
   mustChangePassword: true;
+  onboardingEmailSent: boolean;
 }
 
 @Injectable()
@@ -38,6 +40,7 @@ export class PlatformTenantAdminsService {
     private readonly database: DatabaseService,
     private readonly identityService: IdentityService,
     private readonly identityLookupService: IdentityLookupService,
+    private readonly emailDeliveryService: EmailDeliveryService,
   ) {}
 
   /**
@@ -51,7 +54,12 @@ export class PlatformTenantAdminsService {
   ): Promise<ProvisionedAdminResult> {
     // 1. Verify tenant exists and is not suspended
     const [tenant] = await this.database.db
-      .select({ id: tenants.id, name: tenants.name, status: tenants.status })
+      .select({
+        id: tenants.id,
+        name: tenants.name,
+        slug: tenants.slug,
+        status: tenants.status,
+      })
       .from(tenants)
       .where(eq(tenants.id, tenantId))
       .limit(1);
@@ -170,6 +178,37 @@ export class PlatformTenantAdminsService {
       `Tenant admin provisioned: tenantId=${tenantId} userId=${createdUser.id} email=${normalizedEmail}`,
     );
 
+    const frontendBase = (
+      process.env.FRONTEND_URL || 'http://localhost:3001'
+    ).replace(/\/+$/, '');
+    const loginUrl = tenant.slug
+      ? `${frontendBase}/libraries/${tenant.slug}/login`
+      : `${frontendBase}/login`;
+
+    let onboardingEmailSent = false;
+    try {
+      await this.emailDeliveryService.sendEmail(
+        normalizedEmail,
+        `Your ${tenant.name} Library Admin Account`,
+        [
+          `Hello ${createdUser.fullName},`,
+          '',
+          `Your Library Administrator account for ${tenant.name} on ComPlace has been created.`,
+          '',
+          `Login URL: ${loginUrl}`,
+          `Email: ${normalizedEmail}`,
+          `Temporary Password: ${temporaryPassword}`,
+          '',
+          'For security, you will be required to change this temporary password on your first sign-in.',
+        ].join('\n'),
+      );
+      onboardingEmailSent = true;
+    } catch (err) {
+      this.logger.warn(
+        `Failed to send onboarding email to ${normalizedEmail}: ${(err as Error).message}`,
+      );
+    }
+
     return {
       userId: createdUser.id,
       tenantId,
@@ -177,6 +216,7 @@ export class PlatformTenantAdminsService {
       fullName: createdUser.fullName,
       temporaryPassword,
       mustChangePassword: true,
+      onboardingEmailSent,
     };
   }
 
