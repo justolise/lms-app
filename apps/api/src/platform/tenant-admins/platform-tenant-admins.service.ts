@@ -27,21 +27,12 @@ import {
   buildLibraryLoginUrl,
   EMAIL_TEMPLATES,
 } from '../../notifications/email-templates.js';
-import {
-  type CreatedInvitationResult,
-  InvitationsService,
-} from '../../invitations/invitations.service.js';
+import { InvitationsService } from '../../invitations/invitations.service.js';
+import type { CreatedInvitationResult } from '../../invitations/interfaces/invitations.interfaces.js';
 import type { ProvisionTenantAdminDto } from './dto/platform-tenant-admins.dto.js';
+import type { ProvisionedAdminResult } from './interfaces/platform-tenant-admins.interfaces.js';
 
-export interface ProvisionedAdminResult {
-  userId: string;
-  tenantId: string;
-  email: string;
-  fullName: string;
-  temporaryPassword: string;
-  mustChangePassword: true;
-  onboardingEmailSent: boolean;
-}
+export type { ProvisionedAdminResult };
 
 @Injectable()
 export class PlatformTenantAdminsService {

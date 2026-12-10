@@ -29,47 +29,21 @@ import {
   EMAIL_TEMPLATES,
 } from '../notifications/email-templates.js';
 import type { InvitableRole } from './dto/invitations.dto.js';
+import type {
+  AcceptedInvitationResult,
+  CreatedInvitationResult,
+  CreateInvitationInput,
+  ValidatedInvitationResult,
+} from './interfaces/invitations.interfaces.js';
+
+export type {
+  AcceptedInvitationResult,
+  CreatedInvitationResult,
+  CreateInvitationInput,
+  ValidatedInvitationResult,
+};
 
 const DEFAULT_INVITE_TTL_HOURS = 48;
-
-export interface CreateInvitationInput {
-  tenantId: string;
-  email: string;
-  fullName: string;
-  role: InvitableRole;
-  invitedByUserId?: string;
-  invitedByPlatformUserId?: string;
-  expiresInHours?: number;
-}
-
-export interface CreatedInvitationResult {
-  invitationId: string;
-  tenantId: string;
-  email: string;
-  fullName: string;
-  role: InvitableRole;
-  expiresAt: string;
-  emailSent: boolean;
-}
-
-export interface ValidatedInvitationResult {
-  tenantId: string;
-  tenantName: string;
-  tenantSlug: string | null;
-  email: string;
-  fullName: string;
-  role: InvitableRole;
-  expiresAt: string;
-}
-
-export interface AcceptedInvitationResult {
-  userId: string;
-  tenantId: string;
-  tenantSlug: string | null;
-  email: string;
-  fullName: string;
-  role: InvitableRole;
-}
 
 @Injectable()
 export class InvitationsService {
