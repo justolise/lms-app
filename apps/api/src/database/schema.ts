@@ -1488,3 +1488,73 @@ export type PlatformAuditLog = typeof platformAuditLogs.$inferSelect;
 export type NewPlatformAuditLog = typeof platformAuditLogs.$inferInsert;
 
 export { libraryDomains, libraryDomainStatusEnum } from './library-domains.schema.js';
+
+// Phase 1: Invitations & Tenant Settings
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    email: varchar('email', { length: 254 }).notNull(),
+    fullName: varchar('full_name', { length: 150 }).notNull(),
+    role: userRoleEnum('role').notNull(),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    invitedByUserId: uuid('invited_by_user_id'),
+    invitedByPlatformUserId: uuid('invited_by_platform_user_id').references(
+      () => platformUsers.id,
+      { onDelete: 'set null' },
+    ),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.tenantId, table.invitedByUserId],
+      foreignColumns: [users.tenantId, users.id],
+      name: 'invitations_tenant_inviter_fk',
+    }).onDelete('set null'),
+    index('invitations_tenant_email_idx').on(table.tenantId, table.email),
+    index('invitations_expires_idx').on(table.expiresAt),
+  ],
+);
+
+export type Invitation = typeof invitations.$inferSelect;
+export type NewInvitation = typeof invitations.$inferInsert;
+
+export const tenantSettings = pgTable('tenant_settings', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  defaultReplacementAmount: integer('default_replacement_amount')
+    .notNull()
+    .default(1500),
+  currency: varchar('currency', { length: 3 }).notNull().default('KES'),
+  allowPerTitleReplacementOverride: boolean(
+    'allow_per_title_replacement_override',
+  )
+    .notNull()
+    .default(true),
+  teacherMaxLoans: integer('teacher_max_loans').notNull().default(10),
+  teacherLoanDays: integer('teacher_loan_days').notNull().default(30),
+  emailNotificationsEnabled: boolean('email_notifications_enabled')
+    .notNull()
+    .default(true),
+  smsNotificationsEnabled: boolean('sms_notifications_enabled')
+    .notNull()
+    .default(false),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type TenantSetting = typeof tenantSettings.$inferSelect;
+export type NewTenantSetting = typeof tenantSettings.$inferInsert;

@@ -305,3 +305,16 @@ The following records describe completed foundation work, not completed function
 1. Confirm production hosting, PostgreSQL version, backup/restore arrangements and cross-border data-transfer implications before production use with real member data.
 2. Confirm a concrete retention/deletion schedule and minors' consent/guardian operational process before pilot onboarding.
 3. Confirm the production email/SMS provider credentials, sender identity, delivery monitoring and cost controls before enabling notifications.
+
+## Phase 0 Approved Architecture Decisions (10 December 2026)
+
+| ID | Decision | Status |
+| --- | --- | --- |
+| D-01 | Migrate API routes to `/api/v1/...` (keeping `/api/...` aliased during frontend transition). | Approved |
+| D-02 | Create separate Astro public website (`apps/site` for `complace.co.ke`) while keeping `apps/web` for the authenticated application (`app.complace.co.ke` / `<slug>.complace.co.ke`). | Approved |
+| D-03 | Prioritize **email via Resend** over SMS. Log and notify key platform & auth events via email. Replace temporary passwords in email with single-use, time-limited, hashed **invitation links** across Super Admin → Tenant Admin → Librarian → Patron. | Approved |
+| D-04 | Lost-book replacement policy: Tenant Admins configure a per-library default replacement amount, with optional per-title/per-copy override. | Approved |
+| D-05 | Guardian portal MVP scope: Support both verified linkage/consent management and viewing linked minor's borrowing history within authorized scope. | Approved |
+| D-06 | Payment integration: Support both manual payment recording by staff and M-Pesa integration (Phase 8). | Approved |
+| D-07 | Teacher role: Each library configures its own Teacher borrowing/loan policy. | Approved |
+| D-08 | Approve the 10,000-user workload model (20–50 libraries, 200–300 peak concurrent sessions, 30–50 req/s peak, server-side checkout p95 < 300ms / max < 1s) and paid production hosting upgrade plan (always-on API/worker, Neon Postgres, dedicated Redis, Vercel Pro). | Approved |

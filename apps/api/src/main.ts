@@ -57,6 +57,14 @@ async function bootstrap() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ limit: '1mb', extended: true }));
 
+  // Versioned API prefix (/api/v1/*) with backwards-compatible /api/* aliasing
+  app.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
+    if (req.url === '/api/v1' || req.url.startsWith('/api/v1/')) {
+      req.url = `/api${req.url.slice('/api/v1'.length)}` || '/api';
+    }
+    next();
+  });
+
   // Prevent browser & proxy caching of sensitive API responses (patron data, tokens, loan status)
   app.use((_req: express.Request, res: express.Response, next: express.NextFunction) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');

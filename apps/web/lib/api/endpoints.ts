@@ -2,7 +2,7 @@
  * Centralised, typed API endpoint registry.
  *
  * ALL API paths in this codebase must be declared here.
- * No hardcoded "/api/..." strings anywhere else — import from this file.
+ * No hardcoded "/api/v1/..." strings anywhere else — import from this file.
  *
  * Usage:
  *   import { ENDPOINTS } from '@/lib/api/endpoints';
@@ -15,145 +15,145 @@
 export const ENDPOINTS = {
   // ─── Authentication (tenant) ──────────────────────────────────────────────
   auth: {
-    login: "/api/auth/login",
-    selectMembership: "/api/auth/select-membership",
-    refresh: "/api/auth/refresh",
-    logout: "/api/auth/logout",
-    me: "/api/auth/me",
-    changePassword: "/api/auth/change-password",
-    forgotPassword: "/api/auth/forgot-password",
-    resetPassword: "/api/auth/reset-password",
-    sessions: "/api/auth/sessions",
-    session: (sessionId: string) => `/api/auth/sessions/${sessionId}`,
+    login: "/api/v1/auth/login",
+    selectMembership: "/api/v1/auth/select-membership",
+    refresh: "/api/v1/auth/refresh",
+    logout: "/api/v1/auth/logout",
+    me: "/api/v1/auth/me",
+    changePassword: "/api/v1/auth/change-password",
+    forgotPassword: "/api/v1/auth/forgot-password",
+    resetPassword: "/api/v1/auth/reset-password",
+    sessions: "/api/v1/auth/sessions",
+    session: (sessionId: string) => `/api/v1/auth/sessions/${sessionId}`,
   },
 
   // ─── User profile (authenticated user's own profile) ─────────────────────
   profile: {
-    get: "/api/profile",
-    update: "/api/profile",
-    delete: "/api/profile",
+    get: "/api/v1/profile",
+    update: "/api/v1/profile",
+    delete: "/api/v1/profile",
   },
 
   // ─── Admin (library tenant admin operations) ──────────────────────────────
   admin: {
-    profile: "/api/admin/profile",
+    profile: "/api/v1/admin/profile",
   },
 
   // ─── Catalogue (CAT-1 to CAT-5) ───────────────────────────────────────────
   catalogue: {
-    list: "/api/catalogue",
-    search: "/api/catalogue/search",
-    create: "/api/catalogue",
-    details: (id: string) => `/api/catalogue/${id}`,
-    update: (id: string) => `/api/catalogue/${id}`,
-    archive: (id: string) => `/api/catalogue/${id}`,
-    isbnLookup: "/api/catalogue/isbn-lookup",
-    copies: (bookId: string) => `/api/catalogue/${bookId}/copies`,
+    list: "/api/v1/catalogue",
+    search: "/api/v1/catalogue/search",
+    create: "/api/v1/catalogue",
+    details: (id: string) => `/api/v1/catalogue/${id}`,
+    update: (id: string) => `/api/v1/catalogue/${id}`,
+    archive: (id: string) => `/api/v1/catalogue/${id}`,
+    isbnLookup: "/api/v1/catalogue/isbn-lookup",
+    copies: (bookId: string) => `/api/v1/catalogue/${bookId}/copies`,
     copyStatus: (bookId: string, copyId: string) =>
-      `/api/catalogue/${bookId}/copies/${copyId}/status`,
+      `/api/v1/catalogue/${bookId}/copies/${copyId}/status`,
     withdrawCopy: (bookId: string, copyId: string) =>
-      `/api/catalogue/${bookId}/copies/${copyId}`,
+      `/api/v1/catalogue/${bookId}/copies/${copyId}`,
   },
 
   // ─── Categories (CAT-5) ───────────────────────────────────────────────────
   categories: {
-    list: "/api/categories",
-    create: "/api/categories",
-    update: (id: string) => `/api/categories/${id}`,
-    remove: (id: string) => `/api/categories/${id}`,
+    list: "/api/v1/categories",
+    create: "/api/v1/categories",
+    update: (id: string) => `/api/v1/categories/${id}`,
+    remove: (id: string) => `/api/v1/categories/${id}`,
   },
 
   // ─── Circulation (CIR-1 to CIR-6, CIR-9) ─────────────────────────────────
   circulation: {
-    checkout: "/api/circulation/checkout",
-    return: "/api/circulation/return",
-    renew: (loanId: string) => `/api/circulation/renew/${loanId}`,
-    lostDamaged: "/api/circulation/lost-damaged",
-    loans: "/api/circulation/loans",
-    loan: (id: string) => `/api/circulation/loans/${id}`,
+    checkout: "/api/v1/circulation/checkout",
+    return: "/api/v1/circulation/return",
+    renew: (loanId: string) => `/api/v1/circulation/renew/${loanId}`,
+    lostDamaged: "/api/v1/circulation/lost-damaged",
+    loans: "/api/v1/circulation/loans",
+    loan: (id: string) => `/api/v1/circulation/loans/${id}`,
   },
 
   // ─── Holds (HLD-1 to HLD-3) ───────────────────────────────────────────────
   holds: {
-    list: "/api/holds",
-    create: "/api/holds",
-    cancel: (id: string) => `/api/holds/${id}`,
-    queue: (bookId: string) => `/api/holds/queue/${bookId}`,
+    list: "/api/v1/holds",
+    create: "/api/v1/holds",
+    cancel: (id: string) => `/api/v1/holds/${id}`,
+    queue: (bookId: string) => `/api/v1/holds/queue/${bookId}`,
   },
 
   // ─── Fines (FIN-1 to FIN-3) ───────────────────────────────────────────────
   fines: {
-    ledger: "/api/fines/ledger",
-    balance: (userId: string) => `/api/fines/balance/${userId}`,
-    payments: "/api/fines/payments",
-    waivers: "/api/fines/waivers",
-    receipt: (entryId: string) => `/api/fines/receipts/${entryId}`,
+    ledger: "/api/v1/fines/ledger",
+    balance: (userId: string) => `/api/v1/fines/balance/${userId}`,
+    payments: "/api/v1/fines/payments",
+    waivers: "/api/v1/fines/waivers",
+    receipt: (entryId: string) => `/api/v1/fines/receipts/${entryId}`,
   },
 
   // ─── Members (MEM-1, MEM-2, MEM-4) ───────────────────────────────────────
   members: {
-    list: "/api/members",
-    create: "/api/members",
-    types: "/api/members/types",
-    get: (id: string) => `/api/members/${id}`,
-    update: (id: string) => `/api/members/${id}`,
-    loans: (id: string) => `/api/members/${id}/loans`,
-    fines: (id: string) => `/api/members/${id}/fines`,
-    enquiries: "/api/members/enquiries",
-    reviewEnquiry: (id: string) => `/api/members/enquiries/${id}/review`,
+    list: "/api/v1/members",
+    create: "/api/v1/members",
+    types: "/api/v1/members/types",
+    get: (id: string) => `/api/v1/members/${id}`,
+    update: (id: string) => `/api/v1/members/${id}`,
+    loans: (id: string) => `/api/v1/members/${id}/loans`,
+    fines: (id: string) => `/api/v1/members/${id}/fines`,
+    enquiries: "/api/v1/members/enquiries",
+    reviewEnquiry: (id: string) => `/api/v1/members/enquiries/${id}/review`,
   },
 
   // ─── Member types (MEM-2, CIR-4) ─────────────────────────────────────────
   memberTypes: {
-    list: "/api/member-types",
-    get: (id: string) => `/api/member-types/${id}`,
-    create: "/api/member-types",
-    update: (id: string) => `/api/member-types/${id}`,
-    policies: (typeId: string) => `/api/member-types/${typeId}/policies`,
+    list: "/api/v1/member-types",
+    get: (id: string) => `/api/v1/member-types/${id}`,
+    create: "/api/v1/member-types",
+    update: (id: string) => `/api/v1/member-types/${id}`,
+    policies: (typeId: string) => `/api/v1/member-types/${typeId}/policies`,
     policy: (typeId: string, policyId: string) =>
-      `/api/member-types/${typeId}/policies/${policyId}`,
+      `/api/v1/member-types/${typeId}/policies/${policyId}`,
   },
 
   // ─── Users / staff (AUTH-4) ───────────────────────────────────────────────
   users: {
-    list: "/api/users",
-    librarians: "/api/users/librarians",
-    get: (id: string) => `/api/users/${id}`,
-    update: (id: string) => `/api/users/${id}`,
-    promote: (id: string) => `/api/users/${id}/promote`,
+    list: "/api/v1/users",
+    librarians: "/api/v1/users/librarians",
+    get: (id: string) => `/api/v1/users/${id}`,
+    update: (id: string) => `/api/v1/users/${id}`,
+    promote: (id: string) => `/api/v1/users/${id}/promote`,
   },
 
   // ─── Reports ──────────────────────────────────────────────────────────────
   reports: {
-    dashboard: "/api/reports/dashboard",
-    overview: "/api/reports/overview",
-    circulation: "/api/reports/circulation",
-    fines: "/api/reports/fines",
-    members: "/api/reports/members",
+    dashboard: "/api/v1/reports/dashboard",
+    overview: "/api/v1/reports/overview",
+    circulation: "/api/v1/reports/circulation",
+    fines: "/api/v1/reports/fines",
+    members: "/api/v1/reports/members",
   },
 
   // ─── Platform Super Admin (separate identity — NOT a tenant role) ─────────
   platform: {
     // Authentication
-    login: "/api/platform/auth/login",
-    mfaVerify: "/api/platform/auth/mfa/verify",
-    refresh: "/api/platform/auth/refresh",
-    logout: "/api/platform/auth/logout",
-    me: "/api/platform/auth/me",
-    sessions: "/api/platform/auth/sessions",
-    session: (id: string) => `/api/platform/auth/sessions/${id}`,
+    login: "/api/v1/platform/auth/login",
+    mfaVerify: "/api/v1/platform/auth/mfa/verify",
+    refresh: "/api/v1/platform/auth/refresh",
+    logout: "/api/v1/platform/auth/logout",
+    me: "/api/v1/platform/auth/me",
+    sessions: "/api/v1/platform/auth/sessions",
+    session: (id: string) => `/api/v1/platform/auth/sessions/${id}`,
 
     // Tenant lifecycle management
-    tenants: "/api/platform/tenants",
-    tenant: (id: string) => `/api/platform/tenants/${id}`,
-    tenantStatus: (id: string) => `/api/platform/tenants/${id}/status`,
-    tenantAdmins: (id: string) => `/api/platform/tenants/${id}/admins`,
+    tenants: "/api/v1/platform/tenants",
+    tenant: (id: string) => `/api/v1/platform/tenants/${id}`,
+    tenantStatus: (id: string) => `/api/v1/platform/tenants/${id}/status`,
+    tenantAdmins: (id: string) => `/api/v1/platform/tenants/${id}/admins`,
     tenantAdminResetPassword: (tenantId: string, adminId: string) =>
-      `/api/platform/tenants/${tenantId}/admins/${adminId}/reset-password`,
+      `/api/v1/platform/tenants/${tenantId}/admins/${adminId}/reset-password`,
 
     // Platform monitoring & audit
-    monitoringStats: "/api/platform/monitoring/stats",
-    auditLogs: "/api/platform/audit-logs",
+    monitoringStats: "/api/v1/platform/monitoring/stats",
+    auditLogs: "/api/v1/platform/audit-logs",
   },
 
   // ─── Health probes ────────────────────────────────────────────────────────
@@ -164,15 +164,15 @@ export const ENDPOINTS = {
 
   // ─── Public (unauthenticated catalogue browsing) ──────────────────────────
   public: {
-    libraries: "/api/public/libraries",
-    library: (slug: string) => `/api/public/libraries/${slug}`,
-    catalogue: (slug: string) => `/api/public/libraries/${slug}/catalogue`,
+    libraries: "/api/v1/public/libraries",
+    library: (slug: string) => `/api/v1/public/libraries/${slug}`,
+    catalogue: (slug: string) => `/api/v1/public/libraries/${slug}/catalogue`,
     catalogueItem: (slug: string, id: string) =>
-      `/api/public/libraries/${slug}/catalogue/${id}`,
+      `/api/v1/public/libraries/${slug}/catalogue/${id}`,
     membershipRequest: (slug: string) =>
-      `/api/public/libraries/${slug}/membership-requests`,
+      `/api/v1/public/libraries/${slug}/membership-requests`,
     // Legacy flat catalogue browse (no slug)
-    browseCatalogue: "/api/public/catalogue",
+    browseCatalogue: "/api/v1/public/catalogue",
   },
 } as const;
 
