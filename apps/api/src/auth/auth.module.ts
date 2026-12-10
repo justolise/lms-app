@@ -5,6 +5,7 @@ import { IdentityModule } from './identity/identity.module.js';
 import { PasswordModule } from './password/password.module.js';
 import { TokenModule } from './token/token.module.js';
 import { SessionModule } from './session/session.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -19,6 +20,7 @@ import { RateLimitGuard } from '../common/guards/rate-limit.guard.js';
     PasswordModule,
     TokenModule,
     SessionModule,
+    NotificationsModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, OtpService, AccessTokenGuard, RateLimitGuard],

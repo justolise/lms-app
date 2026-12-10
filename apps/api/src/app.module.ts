@@ -11,6 +11,7 @@ import { RequestLoggingMiddleware } from "./common/middleware/request-logging.mi
 import { FinesModule } from "./fines/fines.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { HoldsModule } from "./holds/holds.module.js";
+import { InvitationsModule } from "./invitations/invitations.module.js";
 import { MemberTypesModule } from "./member-types/member-types.module.js";
 import { MembersModule } from "./members/members.module.js";
 import { NotificationsModule } from "./notifications/notifications.module.js";
@@ -33,6 +34,7 @@ import { UsersModule } from "./users/users.module.js";
 		CirculationModule,
 		FinesModule,
 		HoldsModule,
+		InvitationsModule,
 		NotificationsModule,
 		PlatformModule,
 		PublicModule,

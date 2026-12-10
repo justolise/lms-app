@@ -131,7 +131,7 @@ describe('PlatformTenantAdminsService', () => {
       expect(mockEmailDeliveryService.sendEmail).toHaveBeenCalledWith(
         'jane@nairobilibrary.org',
         'Your Nairobi Library Library Admin Account',
-        expect.stringContaining(result.temporaryPassword),
+        expect.stringContaining('/libraries/nairobi-library/login'),
       );
     });
 

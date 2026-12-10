@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
@@ -11,6 +13,7 @@ import { auditLogs, tenants, users } from '../database/schema.js';
 import { IdentityLookupService } from './identity/identity-lookup.service.js';
 import type { IdentityType } from './identity/identity.service.js';
 import { PasswordService } from './password/password.service.js';
+import { EmailDeliveryService } from '../notifications/email-delivery.service.js';
 import { INVALID_CREDENTIALS_MESSAGE } from './constants/auth.constants.js';
 import type { VerifiedMembership } from './interfaces/verified-membership.interface.js';
 
@@ -18,12 +21,14 @@ export type { VerifiedMembership };
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private dummyPasswordHash?: Promise<string>;
 
   constructor(
     private readonly database: DatabaseService,
     private readonly identityLookup: IdentityLookupService,
     private readonly passwordService: PasswordService,
+    @Optional() private readonly emailDeliveryService?: EmailDeliveryService,
   ) {}
 
   async verifyCredentials(
@@ -172,10 +177,12 @@ export class AuthService {
       );
     }
 
-    await this.database.withTenant(tenantId, async (tx) => {
+    const userContact = await this.database.withTenant(tenantId, async (tx) => {
       const rows = await tx
         .select({
           id: users.id,
+          email: users.email,
+          fullName: users.fullName,
           passwordHash: users.passwordHash,
           status: users.status,
           mustChangePassword: users.mustChangePassword,
@@ -237,7 +244,28 @@ export class AuthService {
         entityType: 'USER',
         entityId: userId,
       });
+
+      return { email: user.email, fullName: user.fullName };
     });
+
+    if (this.emailDeliveryService && userContact?.email) {
+      try {
+        await this.emailDeliveryService.sendEmail(
+          userContact.email,
+          'Your ComPlace password was changed',
+          [
+            `Hello ${userContact.fullName || 'User'},`,
+            '',
+            'Your ComPlace account password was recently changed.',
+            'If you did not make this change, please contact your library administrator immediately.',
+          ].join('\n'),
+        );
+      } catch (err) {
+        this.logger.warn(
+          `Failed to send password change email: ${(err as Error).message}`,
+        );
+      }
+    }
   }
 
   private getDummyPasswordHash(): Promise<string> {

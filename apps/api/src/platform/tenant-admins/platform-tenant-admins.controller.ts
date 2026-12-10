@@ -38,6 +38,20 @@ export class PlatformTenantAdminsController {
     );
   }
 
+  @Post('invite')
+  @HttpCode(HttpStatus.CREATED)
+  async inviteTenantAdmin(
+    @Param('tenantId') tenantId: string,
+    @Body() dto: ProvisionTenantAdminDto,
+    @CurrentPlatformUser() user: PlatformAccessTokenPayload,
+  ) {
+    return this.adminsService.inviteTenantAdmin(
+      tenantId,
+      dto,
+      user.platformUserId,
+    );
+  }
+
   @Post(':adminId/reset-password')
   @HttpCode(HttpStatus.OK)
   async resetAdminPassword(

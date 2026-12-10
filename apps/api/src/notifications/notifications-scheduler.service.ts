@@ -19,8 +19,15 @@ export class NotificationsSchedulerService implements OnModuleInit, OnModuleDest
   ) {}
 
   onModuleInit(): void {
-    // Only run automatic background processing in non-test environments
+    // Only run automatic background processing in worker mode (and never in test)
     if (process.env.NODE_ENV === 'test') {
+      return;
+    }
+
+    if (process.env.WORKER_ENABLED !== 'true') {
+      this.logger.log(
+        'Notifications scheduler disabled in API process (set WORKER_ENABLED=true or run worker entrypoint)',
+      );
       return;
     }
 

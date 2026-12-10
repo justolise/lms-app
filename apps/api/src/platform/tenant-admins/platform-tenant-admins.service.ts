@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import type { HashOptions } from 'argon2';
@@ -20,6 +21,10 @@ import {
 import { IdentityService } from '../../auth/identity/identity.service.js';
 import { IdentityLookupService } from '../../auth/identity/identity-lookup.service.js';
 import { EmailDeliveryService } from '../../notifications/email-delivery.service.js';
+import {
+  type CreatedInvitationResult,
+  InvitationsService,
+} from '../../invitations/invitations.service.js';
 import type { ProvisionTenantAdminDto } from './dto/platform-tenant-admins.dto.js';
 
 export interface ProvisionedAdminResult {
@@ -41,7 +46,30 @@ export class PlatformTenantAdminsService {
     private readonly identityService: IdentityService,
     private readonly identityLookupService: IdentityLookupService,
     private readonly emailDeliveryService: EmailDeliveryService,
+    @Optional() private readonly invitationsService?: InvitationsService,
   ) {}
+
+  /**
+   * Invites an initial (or additional) tenant ADMIN via a single-use,
+   * time-limited invitation link (no temporary password sent in email).
+   */
+  async inviteTenantAdmin(
+    tenantId: string,
+    dto: ProvisionTenantAdminDto,
+    actorId?: string,
+  ): Promise<CreatedInvitationResult> {
+    if (!this.invitationsService) {
+      throw new BadRequestException('Invitations service is not configured');
+    }
+
+    return this.invitationsService.createInvitation({
+      tenantId,
+      email: dto.email,
+      fullName: dto.fullName,
+      role: 'ADMIN',
+      invitedByPlatformUserId: actorId,
+    });
+  }
 
   /**
    * Provisions the initial (or an additional) tenant ADMIN within the tenant boundary.
@@ -210,9 +238,8 @@ export class PlatformTenantAdminsService {
           '',
           `Login URL: ${loginUrl}`,
           `Email: ${normalizedEmail}`,
-          `Temporary Password: ${temporaryPassword}`,
           '',
-          'For security, you will be required to change this temporary password on your first sign-in.',
+          'Obtain your initial credentials from your ComPlace Platform Administrator. For security, you will be required to change your password on your first sign-in.',
         ].join('\n'),
       );
       onboardingEmailSent = true;

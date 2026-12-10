@@ -174,6 +174,16 @@ export const ENDPOINTS = {
     // Legacy flat catalogue browse (no slug)
     browseCatalogue: "/api/v1/public/catalogue",
   },
+
+  // ─── Invitations (email-based onboarding) ─────────────────────────────────
+  invitations: {
+    validate: (tenantId: string, token: string) =>
+      `/api/v1/invitations/validate?tenant=${encodeURIComponent(tenantId)}&token=${encodeURIComponent(token)}`,
+    accept: "/api/v1/invitations/accept",
+    list: "/api/v1/invitations",
+    create: "/api/v1/invitations",
+    revoke: (id: string) => `/api/v1/invitations/${id}`,
+  },
 } as const;
 
 // ─── Type helpers ──────────────────────────────────────────────────────────
