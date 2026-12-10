@@ -6,21 +6,27 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import * as argon2 from 'argon2';
-import type { HashOptions } from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
+import { hashPassword } from '../../common/utils/crypto.utils.js';
+import {
+  requireActiveTenant,
+  sendEmailSafely,
+} from '../../common/utils/tenant-helpers.js';
 import { DatabaseService } from '../../database/database.service.js';
 import {
   auditLogs,
   platformAuditLogs,
   sessions,
-  tenants,
   users,
 } from '../../database/schema.js';
 import { IdentityService } from '../../auth/identity/identity.service.js';
 import { IdentityLookupService } from '../../auth/identity/identity-lookup.service.js';
 import { EmailDeliveryService } from '../../notifications/email-delivery.service.js';
+import {
+  buildLibraryLoginUrl,
+  EMAIL_TEMPLATES,
+} from '../../notifications/email-templates.js';
 import {
   type CreatedInvitationResult,
   InvitationsService,
@@ -81,26 +87,11 @@ export class PlatformTenantAdminsService {
     actorId?: string,
   ): Promise<ProvisionedAdminResult> {
     // 1. Verify tenant exists and is not suspended
-    const [tenant] = await this.database.db
-      .select({
-        id: tenants.id,
-        name: tenants.name,
-        slug: tenants.slug,
-        status: tenants.status,
-      })
-      .from(tenants)
-      .where(eq(tenants.id, tenantId))
-      .limit(1);
-
-    if (!tenant) {
-      throw new NotFoundException(`Tenant with id "${tenantId}" not found`);
-    }
-
-    if (tenant.status !== 'ACTIVE') {
-      throw new BadRequestException(
-        'Cannot provision an administrator for a suspended tenant',
-      );
-    }
+    const tenant = await requireActiveTenant(
+      this.database.db,
+      tenantId,
+      'Cannot provision an administrator for a suspended tenant',
+    );
 
     // 2. Normalize credentials
     const normalizedEmail = this.identityService.normalizeEmail(dto.email);
@@ -113,12 +104,7 @@ export class PlatformTenantAdminsService {
       dto.password ||
       randomBytes(16).toString('base64url');
 
-    const argonOptions: HashOptions =
-      process.env.NODE_ENV === 'test'
-        ? { type: argon2.argon2id, memoryCost: 1024, timeCost: 1 }
-        : { type: argon2.argon2id };
-
-    const passwordHash = await argon2.hash(temporaryPassword, argonOptions);
+    const passwordHash = await hashPassword(temporaryPassword);
 
     // 3. Execute inside tenant boundary under PostgreSQL RLS
     const createdUser = await this.database.withTenant(tenantId, async (tx) => {
@@ -219,35 +205,21 @@ export class PlatformTenantAdminsService {
       `Tenant admin provisioned: tenantId=${tenantId} userId=${createdUser.id} email=${normalizedEmail}`,
     );
 
-    const frontendBase = (
-      process.env.FRONTEND_URL || 'http://localhost:3001'
-    ).replace(/\/+$/, '');
-    const loginUrl = tenant.slug
-      ? `${frontendBase}/libraries/${tenant.slug}/login`
-      : `${frontendBase}/login`;
+    const loginUrl = buildLibraryLoginUrl(tenant.slug);
+    const onboardingEmail = EMAIL_TEMPLATES.tenantAdminProvisioned({
+      recipientName: createdUser.fullName,
+      libraryName: tenant.name,
+      email: normalizedEmail,
+      loginUrl,
+    });
 
-    let onboardingEmailSent = false;
-    try {
-      await this.emailDeliveryService.sendEmail(
-        normalizedEmail,
-        `Your ${tenant.name} Library Admin Account`,
-        [
-          `Hello ${createdUser.fullName},`,
-          '',
-          `Your Library Administrator account for ${tenant.name} on ComPlace has been created.`,
-          '',
-          `Login URL: ${loginUrl}`,
-          `Email: ${normalizedEmail}`,
-          '',
-          'Obtain your initial credentials from your ComPlace Platform Administrator. For security, you will be required to change your password on your first sign-in.',
-        ].join('\n'),
-      );
-      onboardingEmailSent = true;
-    } catch (err) {
-      this.logger.warn(
-        `Failed to send onboarding email to ${normalizedEmail}: ${(err as Error).message}`,
-      );
-    }
+    const onboardingEmailSent = await sendEmailSafely(
+      this.emailDeliveryService,
+      this.logger,
+      normalizedEmail,
+      onboardingEmail,
+      'onboarding email',
+    );
 
     return {
       userId: createdUser.id,
@@ -288,12 +260,7 @@ export class PlatformTenantAdminsService {
     actorId?: string,
   ): Promise<{ temporaryPassword: string }> {
     const temporaryPassword = randomBytes(16).toString('base64url');
-    const argonOptions: HashOptions =
-      process.env.NODE_ENV === 'test'
-        ? { type: argon2.argon2id, memoryCost: 1024, timeCost: 1 }
-        : { type: argon2.argon2id };
-
-    const passwordHash = await argon2.hash(temporaryPassword, argonOptions);
+    const passwordHash = await hashPassword(temporaryPassword);
 
     await this.database.withTenant(tenantId, async (tx) => {
       const [admin] = await tx

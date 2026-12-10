@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   GoneException,
@@ -7,12 +6,15 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import * as argon2 from 'argon2';
-import type { HashOptions } from 'argon2';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { IdentityLookupService } from '../auth/identity/identity-lookup.service.js';
 import { IdentityService } from '../auth/identity/identity.service.js';
+import { hashPassword, sha256Hex } from '../common/utils/crypto.utils.js';
+import {
+  requireActiveTenant,
+  sendEmailSafely,
+} from '../common/utils/tenant-helpers.js';
 import { DatabaseService } from '../database/database.service.js';
 import {
   auditLogs,
@@ -21,6 +23,11 @@ import {
   users,
 } from '../database/schema.js';
 import { EmailDeliveryService } from '../notifications/email-delivery.service.js';
+import {
+  buildAcceptInviteUrl,
+  buildLibraryLoginUrl,
+  EMAIL_TEMPLATES,
+} from '../notifications/email-templates.js';
 import type { InvitableRole } from './dto/invitations.dto.js';
 
 const DEFAULT_INVITE_TTL_HOURS = 48;
@@ -76,7 +83,7 @@ export class InvitationsService {
   ) {}
 
   hashToken(rawToken: string): string {
-    return createHash('sha256').update(rawToken).digest('hex');
+    return sha256Hex(rawToken);
   }
 
   /**
@@ -109,26 +116,11 @@ export class InvitationsService {
   async createInvitation(
     input: CreateInvitationInput,
   ): Promise<CreatedInvitationResult> {
-    const [tenant] = await this.database.db
-      .select({
-        id: tenants.id,
-        name: tenants.name,
-        slug: tenants.slug,
-        status: tenants.status,
-      })
-      .from(tenants)
-      .where(eq(tenants.id, input.tenantId))
-      .limit(1);
-
-    if (!tenant) {
-      throw new NotFoundException(`Tenant with id "${input.tenantId}" not found`);
-    }
-
-    if (tenant.status !== 'ACTIVE') {
-      throw new BadRequestException(
-        'Cannot send invitations for a suspended library',
-      );
-    }
+    const tenant = await requireActiveTenant(
+      this.database.db,
+      input.tenantId,
+      'Cannot send invitations for a suspended library',
+    );
 
     const normalizedEmail = this.identityService.normalizeEmail(input.email);
     const trimmedName = input.fullName.trim();
@@ -195,36 +187,22 @@ export class InvitationsService {
       },
     );
 
-    const frontendBase = (
-      process.env.FRONTEND_URL || 'http://localhost:3001'
-    ).replace(/\/+$/, '');
-    const inviteUrl = `${frontendBase}/accept-invite?tenant=${encodeURIComponent(
-      input.tenantId,
-    )}&token=${encodeURIComponent(rawToken)}`;
+    const inviteUrl = buildAcceptInviteUrl(input.tenantId, rawToken);
+    const inviteEmail = EMAIL_TEMPLATES.invitation({
+      recipientName: trimmedName,
+      libraryName: tenant.name,
+      role: input.role,
+      inviteUrl,
+      ttlHours,
+    });
 
-    let emailSent = false;
-    try {
-      await this.emailDeliveryService.sendEmail(
-        normalizedEmail,
-        `Invitation to join ${tenant.name} on ComPlace`,
-        [
-          `Hello ${trimmedName},`,
-          '',
-          `You have been invited to join ${tenant.name} on ComPlace as ${input.role}.`,
-          '',
-          'Use this single-use link to activate your account and set your password:',
-          inviteUrl,
-          '',
-          `This invitation expires in ${ttlHours} hours.`,
-          'If you did not expect this invitation, you can safely ignore this email.',
-        ].join('\n'),
-      );
-      emailSent = true;
-    } catch (err) {
-      this.logger.warn(
-        `Failed to send invitation email to ${normalizedEmail}: ${(err as Error).message}`,
-      );
-    }
+    const emailSent = await sendEmailSafely(
+      this.emailDeliveryService,
+      this.logger,
+      normalizedEmail,
+      inviteEmail,
+      'invitation email',
+    );
 
     return {
       invitationId: created.id,
@@ -325,12 +303,7 @@ export class InvitationsService {
       ? this.identityService.normalizePhone(input.phone)
       : null;
 
-    const argonOptions: HashOptions =
-      process.env.NODE_ENV === 'test'
-        ? { type: argon2.argon2id, memoryCost: 1024, timeCost: 1 }
-        : { type: argon2.argon2id };
-
-    const passwordHash = await argon2.hash(input.password, argonOptions);
+    const passwordHash = await hashPassword(input.password);
 
     const { user, invite } = await this.database.withTenant(
       input.tenantId,
@@ -442,29 +415,21 @@ export class InvitationsService {
       },
     );
 
-    const frontendBase = (
-      process.env.FRONTEND_URL || 'http://localhost:3001'
-    ).replace(/\/+$/, '');
-    const loginUrl = tenant.slug
-      ? `${frontendBase}/libraries/${tenant.slug}/login`
-      : `${frontendBase}/login`;
+    const loginUrl = buildLibraryLoginUrl(tenant.slug);
+    const activeEmail = EMAIL_TEMPLATES.accountActivated({
+      recipientName: user.fullName,
+      libraryName: tenant.name,
+      role: invite.role,
+      loginUrl,
+    });
 
-    try {
-      await this.emailDeliveryService.sendEmail(
-        invite.email,
-        `Your ${tenant.name} ComPlace account is active`,
-        [
-          `Hello ${user.fullName},`,
-          '',
-          `Your ${invite.role} account for ${tenant.name} is now active.`,
-          `Sign in here: ${loginUrl}`,
-        ].join('\n'),
-      );
-    } catch (err) {
-      this.logger.warn(
-        `Failed to send activation confirmation email to ${invite.email}: ${(err as Error).message}`,
-      );
-    }
+    await sendEmailSafely(
+      this.emailDeliveryService,
+      this.logger,
+      invite.email,
+      activeEmail,
+      'activation confirmation email',
+    );
 
     return {
       userId: user.id,

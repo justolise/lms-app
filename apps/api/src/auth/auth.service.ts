@@ -14,6 +14,8 @@ import { IdentityLookupService } from './identity/identity-lookup.service.js';
 import type { IdentityType } from './identity/identity.service.js';
 import { PasswordService } from './password/password.service.js';
 import { EmailDeliveryService } from '../notifications/email-delivery.service.js';
+import { EMAIL_TEMPLATES } from '../notifications/email-templates.js';
+import { sendEmailSafely } from '../common/utils/tenant-helpers.js';
 import { INVALID_CREDENTIALS_MESSAGE } from './constants/auth.constants.js';
 import type { VerifiedMembership } from './interfaces/verified-membership.interface.js';
 
@@ -249,22 +251,15 @@ export class AuthService {
     });
 
     if (this.emailDeliveryService && userContact?.email) {
-      try {
-        await this.emailDeliveryService.sendEmail(
-          userContact.email,
-          'Your ComPlace password was changed',
-          [
-            `Hello ${userContact.fullName || 'User'},`,
-            '',
-            'Your ComPlace account password was recently changed.',
-            'If you did not make this change, please contact your library administrator immediately.',
-          ].join('\n'),
-        );
-      } catch (err) {
-        this.logger.warn(
-          `Failed to send password change email: ${(err as Error).message}`,
-        );
-      }
+      await sendEmailSafely(
+        this.emailDeliveryService,
+        this.logger,
+        userContact.email,
+        EMAIL_TEMPLATES.passwordChanged({
+          recipientName: userContact.fullName,
+        }),
+        'password change email',
+      );
     }
   }
 
