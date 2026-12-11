@@ -104,6 +104,11 @@ export class CreateCatalogueItemDto {
   @IsArray()
   @IsString({ each: true })
   subjects?: string[];
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  replacementAmountMinorUnits?: number | null;
 }
 
 export class UpdateCatalogueItemDto {
@@ -179,6 +184,11 @@ export class UpdateCatalogueItemDto {
   @IsArray()
   @IsString({ each: true })
   subjects?: string[];
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  replacementAmountMinorUnits?: number | null;
 }
 
 export class IsbnLookupDto {

@@ -289,6 +289,7 @@ export class CatalogueService {
           shelfLocation: dto.shelfLocation ?? null,
           categoryId: dto.categoryId ?? null,
           subjects: (dto.subjects ?? []) as string[],
+          replacementAmountMinorUnits: dto.replacementAmountMinorUnits ?? null,
           createdBy: actorId,
         })
         .returning();
@@ -369,6 +370,9 @@ export class CatalogueService {
       if (dto.shelfLocation !== undefined) updates.shelfLocation = dto.shelfLocation;
       if (dto.categoryId !== undefined) updates.categoryId = dto.categoryId;
       if (dto.subjects !== undefined) updates.subjects = dto.subjects as string[];
+      if (dto.replacementAmountMinorUnits !== undefined) {
+        updates.replacementAmountMinorUnits = dto.replacementAmountMinorUnits;
+      }
 
       const [row] = await tx
         .update(catalogueItems)

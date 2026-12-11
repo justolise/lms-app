@@ -830,6 +830,9 @@ export const catalogueItems = pgTable(
     // Raw payload from ISBN lookup provider.
     isbnMetadata: jsonb('isbn_metadata'),
 
+    // Optional per-title replacement amount override in minor units (KES * 100).
+    replacementAmountMinorUnits: integer('replacement_amount_minor_units'),
+
     createdBy: uuid('created_by').notNull(),
 
     createdAt: timestamp('created_at', {
@@ -906,6 +909,9 @@ export const copies = pgTable(
 
     // Overrides the item-level shelf location when set.
     shelfLocation: varchar('shelf_location', { length: 100 }),
+
+    // Optional per-copy replacement amount override in minor units (KES * 100).
+    replacementAmountMinorUnits: integer('replacement_amount_minor_units'),
 
     acquiredAt: date('acquired_at'),
 

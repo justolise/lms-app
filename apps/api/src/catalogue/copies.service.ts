@@ -118,6 +118,7 @@ export class CopiesService {
           shelfLocation: dto.shelfLocation ?? null,
           acquiredAt: dto.acquiredAt ?? null,
           notes: dto.notes ?? null,
+          replacementAmountMinorUnits: dto.replacementAmountMinorUnits ?? null,
         })
         .returning();
 
@@ -167,6 +168,9 @@ export class CopiesService {
       if (dto.shelfLocation !== undefined) updates.shelfLocation = dto.shelfLocation;
       if (dto.acquiredAt !== undefined) updates.acquiredAt = dto.acquiredAt;
       if (dto.notes !== undefined) updates.notes = dto.notes;
+      if (dto.replacementAmountMinorUnits !== undefined) {
+        updates.replacementAmountMinorUnits = dto.replacementAmountMinorUnits;
+      }
 
       const [row] = await tx
         .update(copies)

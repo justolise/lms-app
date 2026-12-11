@@ -610,6 +610,62 @@ describe('CirculationService.markLostDamaged (CIR-9)', () => {
     expect(result.feeKes).toBe(300);
   });
 
+  it('uses per-title replacementAmountMinorUnits override when feeMinorUnits is omitted', async () => {
+    const db = makeDb({
+      selects: [
+        [{ ...mockCopy, replacementAmountMinorUnits: null }],
+        [mockLoan],
+        [{ title: 'Clean Architecture', replacementAmountMinorUnits: 250000 }],
+        [
+          {
+            defaultReplacementAmount: 1500,
+            allowPerTitleReplacementOverride: true,
+          },
+        ],
+      ],
+      update: [{ id: COPY_ID, status: 'LOST' }],
+    });
+
+    const svc = new CirculationService(db);
+    const result = await svc.markLostDamaged(TENANT, ACTOR, {
+      barcode: 'BC001',
+      status: 'LOST',
+      reason: 'Lost hardcover edition',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.feeMinorUnits).toBe(250000);
+    expect(result.feeKes).toBe(2500);
+  });
+
+  it('uses library defaultReplacementAmount when per-title override is disabled', async () => {
+    const db = makeDb({
+      selects: [
+        [{ ...mockCopy, replacementAmountMinorUnits: 300000 }],
+        [mockLoan],
+        [{ title: 'Clean Architecture', replacementAmountMinorUnits: 250000 }],
+        [
+          {
+            defaultReplacementAmount: 1800,
+            allowPerTitleReplacementOverride: false,
+          },
+        ],
+      ],
+      update: [{ id: COPY_ID, status: 'LOST' }],
+    });
+
+    const svc = new CirculationService(db);
+    const result = await svc.markLostDamaged(TENANT, ACTOR, {
+      barcode: 'BC001',
+      status: 'LOST',
+      reason: 'Lost book',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.feeMinorUnits).toBe(180000);
+    expect(result.feeKes).toBe(1800);
+  });
+
   it('marks copy as LOST by loanId', async () => {
     const db = makeDb({
       selects: [

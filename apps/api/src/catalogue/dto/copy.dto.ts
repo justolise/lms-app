@@ -1,10 +1,12 @@
 import {
   IsEnum,
+  IsInt,
   IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
+  Min,
   MinLength,
 } from 'class-validator';
 
@@ -58,6 +60,11 @@ export class CreateCopyDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  replacementAmountMinorUnits?: number | null;
 }
 
 export class UpdateCopyDto {
@@ -77,6 +84,11 @@ export class UpdateCopyDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  replacementAmountMinorUnits?: number | null;
 }
 
 export class CopyIdParamDto {

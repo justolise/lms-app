@@ -18,6 +18,7 @@ import {
   loanPolicies,
   loans,
   memberProfiles,
+  tenantSettings,
   users,
 } from '../database/schema.js';
 import { type FulfillHoldResult, HoldsService } from '../holds/holds.service.js';
@@ -680,7 +681,10 @@ export class CirculationService {
       );
     }
 
-    const feeMinorUnits = Math.max(0, Number(dto.feeMinorUnits) || 0);
+    const explicitFee =
+      dto.feeMinorUnits !== undefined
+        ? Math.max(0, Number(dto.feeMinorUnits) || 0)
+        : undefined;
     const now = new Date();
 
     const result = await this.database.withTenant(tenantId, async (tx) => {
@@ -738,10 +742,13 @@ export class CirculationService {
 
       if (!copy) throw new NotFoundException('Copy not found');
 
-      // 2. Resolve book title
+      // 2. Resolve book title & per-title/per-copy replacement cost
       let bookTitle = 'Library Item';
       const [catItem] = await tx
-        .select({ title: catalogueItems.title })
+        .select({
+          title: catalogueItems.title,
+          replacementAmountMinorUnits: catalogueItems.replacementAmountMinorUnits,
+        })
         .from(catalogueItems)
         .where(
           and(
@@ -751,6 +758,27 @@ export class CirculationService {
         )
         .limit(1);
       if (catItem) bookTitle = catItem.title;
+
+      let feeMinorUnits = explicitFee ?? 0;
+      if (explicitFee === undefined && dto.status === 'LOST') {
+        const [settings] = await tx
+          .select({
+            defaultReplacementAmount: tenantSettings.defaultReplacementAmount,
+            allowPerTitleReplacementOverride:
+              tenantSettings.allowPerTitleReplacementOverride,
+          })
+          .from(tenantSettings)
+          .where(eq(tenantSettings.tenantId, tenantId))
+          .limit(1);
+
+        const defaultMinor = (settings?.defaultReplacementAmount ?? 1500) * 100;
+        const allowOverride = settings?.allowPerTitleReplacementOverride ?? true;
+        feeMinorUnits = allowOverride
+          ? (copy.replacementAmountMinorUnits ??
+            catItem?.replacementAmountMinorUnits ??
+            defaultMinor)
+          : defaultMinor;
+      }
 
       // 3. Update physical copy status & notes
       const existingNotes = copy.notes ? `${copy.notes}\n` : '';
