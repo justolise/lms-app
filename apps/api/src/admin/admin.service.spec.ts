@@ -3,7 +3,9 @@ import { NotFoundException } from '@nestjs/common';
 import { AdminService } from './admin.service.js';
 
 const mockTx = {
+  select: vi.fn(),
   insert: vi.fn(),
+  update: vi.fn(),
 };
 
 const mockDb = {
@@ -141,6 +143,48 @@ describe('AdminService', () => {
       await expect(
         service.updateProfile(tenantId, actorId, { name: 'New Library' }),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('getSettings & updateSettings', () => {
+    const mockSettingsRow = {
+      tenantId,
+      defaultReplacementAmount: 1500,
+      currency: 'KES',
+      allowPerTitleReplacementOverride: true,
+      teacherMaxLoans: 10,
+      teacherLoanDays: 30,
+      emailNotificationsEnabled: true,
+      smsNotificationsEnabled: false,
+      createdAt: new Date('2026-01-01'),
+      updatedAt: new Date('2026-01-01'),
+    };
+
+    it('returns existing tenant settings when present', async () => {
+      mockTx.select.mockReturnValueOnce(selectChain([mockSettingsRow]));
+
+      const result = await service.getSettings(tenantId);
+      expect(result).toEqual(mockSettingsRow);
+    });
+
+    it('updates tenant settings and records audit log', async () => {
+      const updated = {
+        ...mockSettingsRow,
+        defaultReplacementAmount: 2000,
+        teacherMaxLoans: 15,
+      };
+      mockTx.select.mockReturnValueOnce(selectChain([mockSettingsRow]));
+      mockTx.update.mockReturnValueOnce(updateChain([updated]));
+      mockTx.insert.mockReturnValueOnce(insertChain());
+
+      const result = await service.updateSettings(tenantId, actorId, {
+        defaultReplacementAmount: 2000,
+        teacherMaxLoans: 15,
+      });
+
+      expect(result.defaultReplacementAmount).toBe(2000);
+      expect(result.teacherMaxLoans).toBe(15);
+      expect(mockTx.insert).toHaveBeenCalled();
     });
   });
 });

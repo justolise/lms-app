@@ -7,11 +7,15 @@ import {
 import { eq } from 'drizzle-orm';
 import { DatabaseService } from '../database/database.service.js';
 import { RedisService } from '../redis/redis.service.js';
-import { auditLogs, tenants } from '../database/schema.js';
+import { auditLogs, tenantSettings, tenants } from '../database/schema.js';
 import type {
   LibraryProfileResponseDto,
   UpdateLibraryProfileDto,
 } from './dto/library-profile.dto.js';
+import type {
+  TenantSettingsResponseDto,
+  UpdateTenantSettingsDto,
+} from './dto/tenant-settings.dto.js';
 
 @Injectable()
 export class AdminService {
@@ -140,5 +144,95 @@ export class AdminService {
     }
 
     return updatedRow;
+  }
+
+  async getSettings(tenantId: string): Promise<TenantSettingsResponseDto> {
+    return this.database.withTenant(tenantId, async (tx) => {
+      const [existing] = await tx
+        .select()
+        .from(tenantSettings)
+        .where(eq(tenantSettings.tenantId, tenantId))
+        .limit(1);
+
+      if (existing) {
+        return existing;
+      }
+
+      const [created] = await tx
+        .insert(tenantSettings)
+        .values({ tenantId })
+        .onConflictDoNothing()
+        .returning();
+
+      if (created) {
+        return created;
+      }
+
+      const [refetched] = await tx
+        .select()
+        .from(tenantSettings)
+        .where(eq(tenantSettings.tenantId, tenantId))
+        .limit(1);
+
+      return refetched;
+    });
+  }
+
+  async updateSettings(
+    tenantId: string,
+    actorId: string,
+    dto: UpdateTenantSettingsDto,
+  ): Promise<TenantSettingsResponseDto> {
+    await this.getSettings(tenantId);
+
+    const updatePayload: Partial<typeof tenantSettings.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+
+    if (dto.defaultReplacementAmount !== undefined) {
+      updatePayload.defaultReplacementAmount = dto.defaultReplacementAmount;
+    }
+    if (dto.currency !== undefined) {
+      updatePayload.currency = dto.currency.trim().toUpperCase();
+    }
+    if (dto.allowPerTitleReplacementOverride !== undefined) {
+      updatePayload.allowPerTitleReplacementOverride =
+        dto.allowPerTitleReplacementOverride;
+    }
+    if (dto.teacherMaxLoans !== undefined) {
+      updatePayload.teacherMaxLoans = dto.teacherMaxLoans;
+    }
+    if (dto.teacherLoanDays !== undefined) {
+      updatePayload.teacherLoanDays = dto.teacherLoanDays;
+    }
+    if (dto.emailNotificationsEnabled !== undefined) {
+      updatePayload.emailNotificationsEnabled = dto.emailNotificationsEnabled;
+    }
+    if (dto.smsNotificationsEnabled !== undefined) {
+      updatePayload.smsNotificationsEnabled = dto.smsNotificationsEnabled;
+    }
+
+    return this.database.withTenant(tenantId, async (tx) => {
+      const [updated] = await tx
+        .update(tenantSettings)
+        .set(updatePayload)
+        .where(eq(tenantSettings.tenantId, tenantId))
+        .returning();
+
+      await tx.insert(auditLogs).values({
+        tenantId,
+        actorId,
+        action: 'TENANT_SETTINGS_UPDATED',
+        entityType: 'TENANT_SETTINGS',
+        entityId: tenantId,
+        metadata: {
+          updatedFields: Object.keys(updatePayload).filter(
+            (k) => k !== 'updatedAt',
+          ),
+        },
+      });
+
+      return updated;
+    });
   }
 }

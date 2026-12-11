@@ -95,18 +95,42 @@ function TenantDetailContent() {
     setIsProvisioning(true);
 
     try {
-      const res = await apiClient.post<{
+      if (!adminPassword.trim()) {
+        const inviteRes = await apiClient.post<{
+          invitationId: string;
+          email: string;
+          emailSent: boolean;
+        }>(ENDPOINTS.platform.tenantAdminInvite(tenantId), {
+          fullName: adminName.trim(),
+          email: adminEmail.trim(),
+          phone: adminPhone.trim() || undefined,
+        });
+
+        setIsProvisionModalOpen(false);
+        setAdminName("");
+        setAdminEmail("");
+        setAdminPhone("");
+        setAdminPassword("");
+        setActionSuccess(
+          inviteRes.emailSent
+            ? `Invitation link emailed to ${inviteRes.email} to activate their administrator account.`
+            : `Invitation created for ${inviteRes.email}, but email delivery failed.`,
+        );
+        loadData();
+        return;
+      }
+
+      await apiClient.post<{
         userId: string;
         tenantId: string;
         email: string;
         fullName: string;
-        temporaryPassword?: string;
       }>(ENDPOINTS.platform.tenantAdmins(tenantId), {
         fullName: adminName.trim(),
         email: adminEmail.trim(),
         phone: adminPhone.trim() || undefined,
-        temporaryPassword: adminPassword.trim() || undefined,
-        password: adminPassword.trim() || undefined,
+        temporaryPassword: adminPassword.trim(),
+        password: adminPassword.trim(),
       });
 
       setIsProvisionModalOpen(false);
@@ -114,12 +138,7 @@ function TenantDetailContent() {
       setAdminEmail("");
       setAdminPhone("");
       setAdminPassword("");
-      const pwdNote = res?.temporaryPassword
-        ? ` Temporary password: ${res.temporaryPassword}`
-        : "";
-      setActionSuccess(
-        `Administrator account created for ${adminEmail}.${pwdNote}`,
-      );
+      setActionSuccess(`Administrator account created for ${adminEmail}.`);
       loadData();
     } catch (err) {
       setProvisionError(

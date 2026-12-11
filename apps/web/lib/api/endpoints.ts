@@ -37,6 +37,7 @@ export const ENDPOINTS = {
   // ─── Admin (library tenant admin operations) ──────────────────────────────
   admin: {
     profile: "/api/v1/admin/profile",
+    settings: "/api/v1/admin/settings",
   },
 
   // ─── Catalogue (CAT-1 to CAT-5) ───────────────────────────────────────────
@@ -148,6 +149,8 @@ export const ENDPOINTS = {
     tenant: (id: string) => `/api/v1/platform/tenants/${id}`,
     tenantStatus: (id: string) => `/api/v1/platform/tenants/${id}/status`,
     tenantAdmins: (id: string) => `/api/v1/platform/tenants/${id}/admins`,
+    tenantAdminInvite: (id: string) =>
+      `/api/v1/platform/tenants/${id}/admins/invite`,
     tenantAdminResetPassword: (tenantId: string, adminId: string) =>
       `/api/v1/platform/tenants/${tenantId}/admins/${adminId}/reset-password`,
 

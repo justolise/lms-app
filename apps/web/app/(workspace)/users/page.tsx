@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Can } from "@/components/auth/can";
 import { RequirePermission } from "@/components/auth/require-permission";
 import { Alert } from "@/components/feedback/alert";
+import { InvitationsPanel } from "@/components/invitations/invitations-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LibrarianModal } from "@/features/users/components/LibrarianModal";
@@ -145,6 +146,8 @@ export default function UsersDirectoryPage() {
             }}
           />
         )}
+
+        <InvitationsPanel />
       </div>
     </RequirePermission>
   );

@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { Alert } from "@/components/feedback/alert";
+import { TenantSettingsCard } from "@/components/settings/tenant-settings-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -446,6 +447,8 @@ function LibrarySettingsContent() {
           </Card>
         </div>
       </div>
+
+      <TenantSettingsCard isAdmin={isAdmin} />
     </div>
   );
 }
