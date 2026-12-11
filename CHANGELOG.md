@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.16.0](https://github.com/justolise/lms-app/compare/v0.15.0...v0.16.0) (2026-12-11)
+
+
+### Features
+
+* **api,db:** Phase 4 per-title and per-copy lost replacement amount overrides ([85a3f96](https://github.com/justolise/lms-app/commit/85a3f96af2e29b7ef8b5ef9b0854820f44967fd2))
+* **api,web:** Phase 2 worker split, invitation onboarding, and email-first auth alerts ([d4091c8](https://github.com/justolise/lms-app/commit/d4091c8b5f880dc6590ca05d1191be0a092e95a8))
+* **api,web:** Phase 3 invite-link onboarding UI and TenantSettings API/UI ([9af7540](https://github.com/justolise/lms-app/commit/9af7540eab0c1b639a890ffb05a2a698a58069e0))
+* **api:** add Resend HTTPS API support for email delivery ([bc66bba](https://github.com/justolise/lms-app/commit/bc66bbab7f8cf9d983ff5354b2b2037be1af8bb1))
+* **api:** send automatic onboarding email when provisioning tenant admin ([060a7f2](https://github.com/justolise/lms-app/commit/060a7f28d08431ef965d9ea381b86ddfd496ca92))
+* **api:** support REDIS_KEY_PREFIX for shared Redis instances ([68edfd4](https://github.com/justolise/lms-app/commit/68edfd45b3944e054bfb9f164a67eaaaa9a7437e))
+* **db,api,web:** Phase 1 invitations/tenant_settings schema, RLS, and /api/v1 versioning ([653f9a4](https://github.com/justolise/lms-app/commit/653f9a429b9812d6f5473c764aaa64a987399dc4))
+
+
+### Bug Fixes
+
+* **api:** return 409 ConflictException on duplicate phone when provisioning tenant admin ([ee5f962](https://github.com/justolise/lms-app/commit/ee5f962e5f194f3d55c890f0c226d41b0a64af3d))
+* **deps:** pin TypeScript to 6.0.3 for NestJS compatibility and CI ([d183758](https://github.com/justolise/lms-app/commit/d183758474ccefca7a6202cadc61297b4e3212a2))
+
+
+### Code Refactoring
+
+* **api:** centralize email templates and shared tenant/crypto helpers ([19182b1](https://github.com/justolise/lms-app/commit/19182b1124fb6dc96d449eb50f0eaaf7ca4df221))
+* **api:** extract invitation and tenant-admin interfaces into dedicated files ([e7bf3fe](https://github.com/justolise/lms-app/commit/e7bf3fed99dec95331ad6f51eaec67ddd0cca72d))
+
 ## [0.15.0](https://github.com/justolise/lms-app/compare/v0.14.2...v0.15.0) (2026-12-08)
 
 
