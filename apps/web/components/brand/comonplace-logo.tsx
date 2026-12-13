@@ -20,16 +20,16 @@ export interface ComonPlaceLogoProps {
 
 const SIZE_MAP: Record<
   ComonPlaceLogoSize,
-  { mark: number; text: string; sub: string }
+  { mark: number; text: string; sub: string; gap: string }
 > = {
-  sm: { mark: 48, text: "text-xl", sub: "text-[10px]" },
-  md: { mark: 76, text: "text-3xl", sub: "text-xs" },
-  lg: { mark: 112, text: "text-4xl", sub: "text-sm" },
+  sm: { mark: 28, text: "text-sm", sub: "text-[10px]", gap: "gap-2" },
+  md: { mark: 36, text: "text-base", sub: "text-[11px]", gap: "gap-2.5" },
+  lg: { mark: 44, text: "text-lg", sub: "text-xs", gap: "gap-3" },
 };
 
 /**
- * ComPlace identity: transparent stacked wordmark, or standalone symbol.
- * The historical export name is retained to avoid breaking existing imports.
+ * ComPlace identity using the original approved open-book C mark.
+ * Keep the mark proportional and use the horizontal lockup in compact UI.
  */
 export function ComonPlaceLogo({
   variant = "primary",
@@ -38,53 +38,52 @@ export function ComonPlaceLogo({
   className,
 }: ComonPlaceLogoProps) {
   const s = SIZE_MAP[size];
-  const isMarkOnly = variant === "mark";
   const isLight = variant === "light";
-  const isMonochrome = variant === "monochrome";
+  const isMarkOnly = variant === "mark";
+  const isCompact = variant === "compact";
 
   return (
     <span
       className={cn(
-        "inline-flex flex-col items-center justify-center gap-1.5 select-none shrink-0",
+        "inline-flex items-center select-none shrink-0",
+        s.gap,
         className,
       )}
       role="img"
       aria-label="ComPlace"
     >
-      <Image
-        src={
-          isMonochrome
-            ? "/brand/complace-mark-mono.svg"
-            : "/brand/complace-mark.svg"
-        }
-        alt=""
-        aria-hidden="true"
-        width={s.mark}
-        height={s.mark}
-        priority
-        className={cn(
-          "h-auto w-auto object-contain",
-          isLight && "brightness-0 invert",
-        )}
+      <span
+        className="inline-flex items-center justify-center shrink-0"
         style={{ width: s.mark, height: s.mark }}
-      />
+      >
+        <Image
+          src="/brand/comonplace-mark.png"
+          alt=""
+          aria-hidden="true"
+          width={s.mark}
+          height={s.mark}
+          className="h-full w-full object-contain"
+          priority
+        />
+      </span>
+
       {!isMarkOnly && (
-        <span className="flex flex-col items-center text-center leading-none">
+        <span className="flex flex-col leading-tight">
           <span
             className={cn(
-              "font-sans font-extrabold tracking-[-0.055em]",
+              "font-serif font-bold tracking-tight",
               s.text,
-              isLight ? "text-white" : "text-[#092D5C]",
+              isLight ? "text-[#FFF9EC]" : "text-foreground",
             )}
           >
             ComPlace
           </span>
-          {subtitle && (
+          {!isCompact && subtitle && (
             <span
               className={cn(
-                "mt-1 font-sans font-medium tracking-wide",
+                "font-sans leading-none",
                 s.sub,
-                isLight ? "text-white/80" : "text-muted-foreground",
+                isLight ? "text-[#FFF9EC]/80" : "text-muted-foreground",
               )}
             >
               {subtitle}
