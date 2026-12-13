@@ -17,7 +17,7 @@ export default function LoginPage() {
           <ComonPlaceLogo variant="primary" size="lg" />
         </div>
         <h1 className="mt-4 text-center font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Sign in to ComPlace
+          Sign in
         </h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
           Enter your email or registered phone number
