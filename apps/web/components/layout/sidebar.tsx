@@ -299,7 +299,7 @@ export function Sidebar({
                 {user?.tenantName ?? "Library"}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                ComonPlace Workspace
+                ComPlace Workspace
               </span>
             </div>
           )}
