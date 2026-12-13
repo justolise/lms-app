@@ -20,16 +20,17 @@ export interface ComonPlaceLogoProps {
 
 const SIZE_MAP: Record<
   ComonPlaceLogoSize,
-  { mark: number; text: string; sub: string; gap: string }
+  { mark: number; text: string; sub: string }
 > = {
-  sm: { mark: 28, text: "text-sm", sub: "text-[10px]", gap: "gap-2" },
-  md: { mark: 36, text: "text-base", sub: "text-[11px]", gap: "gap-2.5" },
-  lg: { mark: 44, text: "text-lg", sub: "text-xs", gap: "gap-3" },
+  sm: { mark: 28, text: "text-sm", sub: "text-[10px]" },
+  md: { mark: 36, text: "text-base", sub: "text-[11px]" },
+  lg: { mark: 44, text: "text-lg", sub: "text-xs" },
 };
 
 /**
  * ComPlace identity using the original approved open-book C mark.
- * Keep the mark proportional and use the horizontal lockup in compact UI.
+ * Primary/light variants use the stacked lockup; compact placements use
+ * the standalone mark or the compact horizontal lockup.
  */
 export function ComonPlaceLogo({
   variant = "primary",
@@ -45,8 +46,10 @@ export function ComonPlaceLogo({
   return (
     <span
       className={cn(
-        "inline-flex items-center select-none shrink-0",
-        s.gap,
+        "inline-flex select-none shrink-0",
+        isCompact
+          ? "flex-row items-center gap-2"
+          : "flex-col items-center justify-center gap-1",
         className,
       )}
       role="img"
@@ -68,12 +71,12 @@ export function ComonPlaceLogo({
       </span>
 
       {!isMarkOnly && (
-        <span className="flex flex-col leading-tight">
+        <span className="flex flex-col items-center text-center leading-tight">
           <span
             className={cn(
               "font-serif font-bold tracking-tight",
               s.text,
-              isLight ? "text-[#FFF9EC]" : "text-foreground",
+              isLight ? "text-[#FFF9EC]" : "text-[#092D5C]",
             )}
           >
             ComPlace
@@ -81,7 +84,7 @@ export function ComonPlaceLogo({
           {!isCompact && subtitle && (
             <span
               className={cn(
-                "font-sans leading-none",
+                "mt-1 font-sans leading-none",
                 s.sub,
                 isLight ? "text-[#FFF9EC]/80" : "text-muted-foreground",
               )}
