@@ -187,6 +187,16 @@ export const ENDPOINTS = {
     create: "/api/v1/invitations",
     revoke: (id: string) => `/api/v1/invitations/${id}`,
   },
+
+  // ─── Guardian Portal (parent/guardian & minor consent) ──────────────────
+  guardians: {
+    links: "/api/v1/guardians/links",
+    revokeLink: (relationshipId: string) =>
+      `/api/v1/guardians/links/${relationshipId}`,
+    myMinors: "/api/v1/guardians/my-minors",
+    minorLoans: (minorUserId: string) =>
+      `/api/v1/guardians/my-minors/${minorUserId}/loans`,
+  },
 } as const;
 
 // ─── Type helpers ──────────────────────────────────────────────────────────

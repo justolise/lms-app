@@ -1564,3 +1564,79 @@ export const tenantSettings = pgTable('tenant_settings', {
 
 export type TenantSetting = typeof tenantSettings.$inferSelect;
 export type NewTenantSetting = typeof tenantSettings.$inferInsert;
+
+// Phase 5: Minor Protection & Guardian Portal
+export const guardianRelationships = pgTable(
+  'guardian_relationships',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    guardianUserId: uuid('guardian_user_id').notNull(),
+    minorUserId: uuid('minor_user_id').notNull(),
+    relationship: varchar('relationship', { length: 50 })
+      .notNull()
+      .default('PARENT'),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    verifiedByUserId: uuid('verified_by_user_id'),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('guardian_relationships_unique').on(
+      table.tenantId,
+      table.guardianUserId,
+      table.minorUserId,
+    ),
+    foreignKey({
+      name: 'guardian_relationships_guardian_fk',
+      columns: [table.tenantId, table.guardianUserId],
+      foreignColumns: [users.tenantId, users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'guardian_relationships_minor_fk',
+      columns: [table.tenantId, table.minorUserId],
+      foreignColumns: [users.tenantId, users.id],
+    }).onDelete('cascade'),
+    check(
+      'guardian_relationships_distinct_users',
+      sql`${table.guardianUserId} <> ${table.minorUserId}`,
+    ),
+  ],
+);
+
+export const consentRecords = pgTable(
+  'consent_records',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    relationshipId: uuid('relationship_id')
+      .notNull()
+      .references(() => guardianRelationships.id, { onDelete: 'cascade' }),
+    guardianUserId: uuid('guardian_user_id').notNull(),
+    minorUserId: uuid('minor_user_id').notNull(),
+    consentScope: varchar('consent_scope', { length: 50 })
+      .notNull()
+      .default('BORROWING_AND_HISTORY'),
+    evidenceNotes: text('evidence_notes'),
+    consentedAt: timestamp('consented_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    recordedByUserId: uuid('recorded_by_user_id'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('consent_records_relationship_idx').on(
+      table.tenantId,
+      table.relationshipId,
+    ),
+  ],
+);

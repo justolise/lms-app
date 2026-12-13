@@ -9,6 +9,7 @@ import { CirculationModule } from "./circulation/circulation.module.js";
 import { CorrelationIdMiddleware } from "./common/middleware/correlation-id.middleware.js";
 import { RequestLoggingMiddleware } from "./common/middleware/request-logging.middleware.js";
 import { FinesModule } from "./fines/fines.module.js";
+import { GuardiansModule } from "./guardians/guardians.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { HoldsModule } from "./holds/holds.module.js";
 import { InvitationsModule } from "./invitations/invitations.module.js";
@@ -33,6 +34,7 @@ import { UsersModule } from "./users/users.module.js";
 		CategoriesModule,
 		CirculationModule,
 		FinesModule,
+		GuardiansModule,
 		HoldsModule,
 		InvitationsModule,
 		NotificationsModule,
