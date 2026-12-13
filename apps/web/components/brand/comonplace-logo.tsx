@@ -45,12 +45,13 @@ export function ComonPlaceLogo({
         "inline-flex flex-col items-center justify-center gap-1.5 select-none shrink-0",
         className,
       )}
+      role="img"
       aria-label="ComPlace"
     >
       <Image
         src={isMonochrome ? "/brand/complace-mark-mono.svg" : "/brand/complace-mark.svg"}
-        alt={isMarkOnly ? "ComPlace symbol" : ""}
-        aria-hidden={!isMarkOnly}
+        alt=""
+        aria-hidden="true"
         width={s.mark}
         height={s.mark}
         priority
