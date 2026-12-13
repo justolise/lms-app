@@ -18,7 +18,10 @@ export interface ComonPlaceLogoProps {
   className?: string;
 }
 
-const SIZE_MAP: Record<ComonPlaceLogoSize, { mark: number; text: string; sub: string }> = {
+const SIZE_MAP: Record<
+  ComonPlaceLogoSize,
+  { mark: number; text: string; sub: string }
+> = {
   sm: { mark: 48, text: "text-xl", sub: "text-[10px]" },
   md: { mark: 76, text: "text-3xl", sub: "text-xs" },
   lg: { mark: 112, text: "text-4xl", sub: "text-sm" },
@@ -49,13 +52,20 @@ export function ComonPlaceLogo({
       aria-label="ComPlace"
     >
       <Image
-        src={isMonochrome ? "/brand/complace-mark-mono.svg" : "/brand/complace-mark.svg"}
+        src={
+          isMonochrome
+            ? "/brand/complace-mark-mono.svg"
+            : "/brand/complace-mark.svg"
+        }
         alt=""
         aria-hidden="true"
         width={s.mark}
         height={s.mark}
         priority
-        className={cn("h-auto w-auto object-contain", isLight && "brightness-0 invert")}
+        className={cn(
+          "h-auto w-auto object-contain",
+          isLight && "brightness-0 invert",
+        )}
         style={{ width: s.mark, height: s.mark }}
       />
       {!isMarkOnly && (
