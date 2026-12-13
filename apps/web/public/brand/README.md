@@ -7,6 +7,7 @@ All logo artwork uses transparent backgrounds.
 - `components/brand/comonplace-logo.tsx`: shared React logo component. The default/primary variant stacks the symbol above the ComPlace wordmark; `variant="mark"` renders the standalone symbol.
 
 Brand palette:
+
 - Navy: `#092D5C`
 - Teal: `#00A99A`
 - Gold: `#F5AD27`
