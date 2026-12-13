@@ -125,12 +125,11 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo + wordmark */}
           <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center shrink-0">
-              <ComonPlaceLogo
-                variant="primary"
-                size="md"
-                subtitle="Knowledge. Community. Opportunity."
-              />
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <ComonPlaceLogo variant="mark" size="sm" />
+              <span className="font-serif text-base font-bold tracking-tight text-foreground">
+                ComPlace
+              </span>
             </Link>
 
             {/* Desktop nav */}
