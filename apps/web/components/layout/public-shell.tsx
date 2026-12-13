@@ -19,7 +19,7 @@ const FOOTER_COLUMNS = [
   {
     heading: "Platform",
     links: [
-      { href: "/about", label: "About ComonPlace" },
+      { href: "/about", label: "About ComPlace" },
       { href: "/features", label: "Features" },
       { href: "/for-schools-libraries", label: "For Schools & Libraries" },
       { href: "/browse", label: "Browse Catalogue" },
@@ -125,12 +125,11 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo + wordmark */}
           <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center shrink-0">
-              <ComonPlaceLogo
-                variant="primary"
-                size="md"
-                subtitle="Knowledge. Community. Opportunity."
-              />
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <ComonPlaceLogo variant="mark" size="sm" />
+              <span className="font-serif text-base font-bold tracking-tight text-foreground">
+                ComPlace
+              </span>
             </Link>
 
             {/* Desktop nav */}
@@ -348,7 +347,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
           {/* Bottom bar */}
           <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs text-white/75">
-              © {currentYear ?? 2026} ComonPlace. All rights reserved.
+              © {currentYear ?? 2026} ComPlace. All rights reserved.
             </p>
             <p className="text-xs text-gold-200/90">
               Knowledge. Community. Opportunity.
