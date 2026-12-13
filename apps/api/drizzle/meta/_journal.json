@@ -155,6 +155,13 @@
       "when": 1797050000000,
       "tag": "0021_phase5_guardians_and_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797150000000,
+      "tag": "0022_phase8_payments_and_mpesa",
+      "breakpoints": true
     }
   ]
 }

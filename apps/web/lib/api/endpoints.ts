@@ -87,6 +87,8 @@ export const ENDPOINTS = {
     ledger: "/api/v1/fines/ledger",
     balance: (userId: string) => `/api/v1/fines/balance/${userId}`,
     payments: "/api/v1/fines/payments",
+    manualPayment: "/api/v1/fines/payments/manual",
+    mpesaStkPush: "/api/v1/fines/payments/mpesa/stk-push",
     waivers: "/api/v1/fines/waivers",
     receipt: (entryId: string) => `/api/v1/fines/receipts/${entryId}`,
   },

@@ -1640,3 +1640,74 @@ export const consentRecords = pgTable(
     ),
   ],
 );
+
+// Phase 8: Payments & M-Pesa Integration
+export const payments = pgTable(
+  'payments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').notNull(),
+    amountMinorUnits: integer('amount_minor_units').notNull(),
+    currency: varchar('currency', { length: 3 }).notNull().default('KES'),
+    method: varchar('method', { length: 30 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('PENDING'),
+    reference: varchar('reference', { length: 100 }),
+    mpesaCheckoutRequestId: varchar('mpesa_checkout_request_id', {
+      length: 120,
+    }),
+    mpesaReceiptNumber: varchar('mpesa_receipt_number', { length: 64 }),
+    fineEntryId: uuid('fine_entry_id').references(() => fineEntries.id, {
+      onDelete: 'set null',
+    }),
+    receivedByUserId: uuid('received_by_user_id'),
+    notes: text('notes'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'payments_tenant_user_fk',
+      columns: [table.tenantId, table.userId],
+      foreignColumns: [users.tenantId, users.id],
+    }).onDelete('restrict'),
+    uniqueIndex('payments_mpesa_checkout_unique')
+      .on(table.tenantId, table.mpesaCheckoutRequestId)
+      .where(sql`${table.mpesaCheckoutRequestId} IS NOT NULL`),
+    uniqueIndex('payments_mpesa_receipt_unique')
+      .on(table.tenantId, table.mpesaReceiptNumber)
+      .where(sql`${table.mpesaReceiptNumber} IS NOT NULL`),
+    index('payments_tenant_user_idx').on(table.tenantId, table.userId),
+    check(
+      'payments_amount_positive',
+      sql`${table.amountMinorUnits} > 0`,
+    ),
+  ],
+);
+
+export const paymentEvents = pgTable(
+  'payment_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    paymentId: uuid('payment_id')
+      .notNull()
+      .references(() => payments.id, { onDelete: 'cascade' }),
+    eventType: varchar('event_type', { length: 40 }).notNull(),
+    payload: jsonb('payload'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('payment_events_payment_idx').on(table.tenantId, table.paymentId),
+  ],
+);

@@ -6,11 +6,13 @@ import { RolesGuard } from '../common/guards/roles.guard.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { FinesController } from './fines.controller.js';
 import { FinesService } from './fines.service.js';
+import { PaymentsController } from './payments.controller.js';
+import { PaymentsService } from './payments.service.js';
 
 @Module({
   imports: [DatabaseModule, TokenModule, SessionModule],
-  controllers: [FinesController],
-  providers: [FinesService, AccessTokenGuard, RolesGuard],
-  exports: [FinesService],
+  controllers: [FinesController, PaymentsController],
+  providers: [FinesService, PaymentsService, AccessTokenGuard, RolesGuard],
+  exports: [FinesService, PaymentsService],
 })
 export class FinesModule {}
