@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Sign In | ComonPlace Library System",
+  title: "Sign In | ComPlace Library System",
   description: "Sign in to access your library account, loans, and staff desks",
 };
 
@@ -14,10 +14,10 @@ export default function LoginPage() {
     <div className="min-h-[calc(100vh-8rem)] flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
-          <ComonPlaceLogo variant="mark" size="lg" />
+          <ComonPlaceLogo variant="primary" size="lg" />
         </div>
         <h1 className="mt-4 text-center font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Sign In to ComonPlace
+          Sign in
         </h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
           Enter your email or registered phone number
