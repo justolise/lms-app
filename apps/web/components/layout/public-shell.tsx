@@ -19,7 +19,7 @@ const FOOTER_COLUMNS = [
   {
     heading: "Platform",
     links: [
-      { href: "/about", label: "About ComonPlace" },
+      { href: "/about", label: "About ComPlace" },
       { href: "/features", label: "Features" },
       { href: "/for-schools-libraries", label: "For Schools & Libraries" },
       { href: "/browse", label: "Browse Catalogue" },
@@ -348,7 +348,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
           {/* Bottom bar */}
           <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs text-white/75">
-              © {currentYear ?? 2026} ComonPlace. All rights reserved.
+              © {currentYear ?? 2026} ComPlace. All rights reserved.
             </p>
             <p className="text-xs text-gold-200/90">
               Knowledge. Community. Opportunity.
