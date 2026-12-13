@@ -666,6 +666,30 @@ describe('CirculationService.markLostDamaged (CIR-9)', () => {
     expect(result.feeKes).toBe(1800);
   });
 
+  it('applies per-library teacherMaxLoans and teacherLoanDays when borrower is TEACHER', async () => {
+    const db = makeDb({
+      selects: [
+        [mockCopy],
+        [{ ...mockMember, role: 'TEACHER' }],
+        [{ format: 'BOOK' }],
+        [mockPolicy],
+        [{ charges: 0, credits: 0 }],
+        [{ teacherMaxLoans: 12, teacherLoanDays: 45 }],
+        [{ activeCount: 5 }],
+      ],
+      insert: [{ ...mockLoan, loanDurationDays: 45 }],
+      update: [{ ...mockCopy, status: 'ON_LOAN' }],
+    });
+
+    const svc = new CirculationService(db);
+    const result = await svc.checkout(TENANT, ACTOR, 'LIBRARIAN', {
+      barcode: 'BC001',
+      memberIdentifier: USER_ID,
+    });
+
+    expect(result.loanDurationDays).toBe(45);
+  });
+
   it('marks copy as LOST by loanId', async () => {
     const db = makeDb({
       selects: [

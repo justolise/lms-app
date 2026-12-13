@@ -292,6 +292,25 @@ export class CirculationService {
       }
 
       // ── Hard block: max concurrent loans (NOT overridable) ──
+      let effectiveMaxConcurrentLoans = policy.maxConcurrentLoans;
+      let effectiveLoanDurationDays = policy.loanDurationDays;
+
+      if (member.role === 'TEACHER') {
+        const [settings] = await tx
+          .select({
+            teacherMaxLoans: tenantSettings.teacherMaxLoans,
+            teacherLoanDays: tenantSettings.teacherLoanDays,
+          })
+          .from(tenantSettings)
+          .where(eq(tenantSettings.tenantId, tenantId))
+          .limit(1);
+
+        if (settings) {
+          effectiveMaxConcurrentLoans = settings.teacherMaxLoans;
+          effectiveLoanDurationDays = settings.teacherLoanDays;
+        }
+      }
+
       const [{ activeCount }] = await tx
         .select({ activeCount: sql<number>`COUNT(*)::int` })
         .from(loans)
@@ -303,14 +322,14 @@ export class CirculationService {
           ),
         );
 
-      if (activeCount >= policy.maxConcurrentLoans) {
+      if (activeCount >= effectiveMaxConcurrentLoans) {
         throw new UnprocessableEntityException(
-          `Member has reached the maximum of ${policy.maxConcurrentLoans} concurrent loans`,
+          `Member has reached the maximum of ${effectiveMaxConcurrentLoans} concurrent loans`,
         );
       }
 
       // ── Compute due date ────────────────────────────────────
-      const dueAt = computeDueAt(now, policy.loanDurationDays);
+      const dueAt = computeDueAt(now, effectiveLoanDurationDays);
 
       // ── Insert loan ─────────────────────────────────────────
       const [loan] = await tx
@@ -320,7 +339,7 @@ export class CirculationService {
           userId: member.userId,
           copyId: copy.id,
           catalogueItemId: copy.catalogueItemId,
-          loanDurationDays: policy.loanDurationDays,
+          loanDurationDays: effectiveLoanDurationDays,
           maxRenewals: policy.maxRenewals,
           gracePeriodDays: policy.gracePeriodDays,
           dailyFineMinorUnits: policy.dailyFineMinorUnits,
