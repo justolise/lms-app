@@ -455,7 +455,12 @@ export class AuthController {
       .trim()
       .toLowerCase()
       .replace(/^\.+|\.+$/g, '');
-    if (!rootDomain) return null;
+    if (!rootDomain) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+      return null;
+    }
 
     // Express derives hostname from the request Host / trusted forwarded host.
     // Do not use Origin or Referer as the tenant authority: clients can forge them.
