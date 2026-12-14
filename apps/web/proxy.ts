@@ -87,7 +87,9 @@ function notFoundResponse(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const rootDomain = (
-    process.env.ROOT_DOMAIN || process.env.NEXT_PUBLIC_ROOT_DOMAIN || ""
+    process.env.ROOT_DOMAIN ||
+    process.env.NEXT_PUBLIC_ROOT_DOMAIN ||
+    ""
   )
     .trim()
     .toLowerCase()
