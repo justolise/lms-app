@@ -26,7 +26,7 @@ export interface TenantRouteResolution {
  */
 export function resolveTenantSlugFromHost(
   rawHost: string | null | undefined,
-  rootDomain = "complace.co.ke",
+  rootDomain = "",
 ): string | null {
   if (!rawHost) return null;
 
@@ -54,7 +54,7 @@ export function resolveTenantSlugFromHost(
 export function resolveTenantRequest(
   rawHost: string | null | undefined,
   pathname: string,
-  rootDomain = "complace.co.ke",
+  rootDomain = "",
 ): TenantRouteResolution {
   if (
     pathname === "/favicon.ico" ||

@@ -6,41 +6,84 @@ import {
   resolveTenantSlugFromHost,
 } from "../lib/tenant-routing.ts";
 
+const TEST_ROOT_DOMAIN = "example.test";
+
 describe("Tenant Subdomain Routing", () => {
+  it("returns null when rootDomain is not configured", () => {
+    assert.equal(resolveTenantSlugFromHost("akonyalib.example.test", ""), null);
+  });
+
   it("treats central, public, API, and reserved hostnames as non-tenant", () => {
-    assert.equal(resolveTenantSlugFromHost("app.complace.co.ke"), null);
-    assert.equal(resolveTenantSlugFromHost("complace.co.ke"), null);
-    assert.equal(resolveTenantSlugFromHost("www.complace.co.ke"), null);
-    assert.equal(resolveTenantSlugFromHost("api.complace.co.ke"), null);
-    assert.equal(resolveTenantSlugFromHost("localhost:3001"), null);
-    assert.equal(resolveTenantSlugFromHost("lms-virid-nu.vercel.app"), null);
+    assert.equal(
+      resolveTenantSlugFromHost("app.example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost("example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost("www.example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost("api.example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost("localhost:3001", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost("lms-virid-nu.vercel.app", TEST_ROOT_DOMAIN),
+      null,
+    );
   });
 
   it("rejects multi-level and malformed subdomains", () => {
-    assert.equal(resolveTenantSlugFromHost("a.b.complace.co.ke"), null);
-    assert.equal(resolveTenantSlugFromHost("-bad.complace.co.ke"), null);
-    assert.equal(resolveTenantSlugFromHost(".complace.co.ke"), null);
+    assert.equal(
+      resolveTenantSlugFromHost("a.b.example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost("-bad.example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
+    assert.equal(
+      resolveTenantSlugFromHost(".example.test", TEST_ROOT_DOMAIN),
+      null,
+    );
   });
 
   it("resolves valid tenant hostnames case-insensitively and strips ports", () => {
     assert.equal(
-      resolveTenantSlugFromHost("Akonyalib.ComPlace.co.ke:443"),
+      resolveTenantSlugFromHost("Akonyalib.Example.Test:443", TEST_ROOT_DOMAIN),
       "akonyalib",
     );
     assert.equal(
-      resolveTenantSlugFromHost("greenfield-school.complace.co.ke"),
+      resolveTenantSlugFromHost(
+        "greenfield-school.example.test",
+        TEST_ROOT_DOMAIN,
+      ),
       "greenfield-school",
     );
   });
 
   it("rewrites tenant homepage and nested tenant routes without double-prefixing", () => {
-    assert.deepEqual(resolveTenantRequest("akonyalib.complace.co.ke", "/"), {
-      tenantSlug: "akonyalib",
-      rewritePath: "/libraries/akonyalib",
-    });
+    assert.deepEqual(
+      resolveTenantRequest("akonyalib.example.test", "/", TEST_ROOT_DOMAIN),
+      {
+        tenantSlug: "akonyalib",
+        rewritePath: "/libraries/akonyalib",
+      },
+    );
 
     assert.deepEqual(
-      resolveTenantRequest("akonyalib.complace.co.ke", "/login"),
+      resolveTenantRequest(
+        "akonyalib.example.test",
+        "/login",
+        TEST_ROOT_DOMAIN,
+      ),
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/login",
@@ -48,7 +91,11 @@ describe("Tenant Subdomain Routing", () => {
     );
 
     assert.deepEqual(
-      resolveTenantRequest("akonyalib.complace.co.ke", "/catalogue/book-123"),
+      resolveTenantRequest(
+        "akonyalib.example.test",
+        "/catalogue/book-123",
+        TEST_ROOT_DOMAIN,
+      ),
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/catalogue/book-123",
@@ -56,7 +103,11 @@ describe("Tenant Subdomain Routing", () => {
     );
 
     assert.deepEqual(
-      resolveTenantRequest("akonyalib.complace.co.ke", "/request-membership"),
+      resolveTenantRequest(
+        "akonyalib.example.test",
+        "/request-membership",
+        TEST_ROOT_DOMAIN,
+      ),
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/request-membership",
@@ -64,7 +115,11 @@ describe("Tenant Subdomain Routing", () => {
     );
 
     assert.deepEqual(
-      resolveTenantRequest("akonyalib.complace.co.ke", "/workspace/loans"),
+      resolveTenantRequest(
+        "akonyalib.example.test",
+        "/workspace/loans",
+        TEST_ROOT_DOMAIN,
+      ),
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/workspace/loans",
@@ -74,8 +129,9 @@ describe("Tenant Subdomain Routing", () => {
     // Already prefixed path must not double-prefix
     assert.deepEqual(
       resolveTenantRequest(
-        "akonyalib.complace.co.ke",
+        "akonyalib.example.test",
         "/libraries/akonyalib/login",
+        TEST_ROOT_DOMAIN,
       ),
       {
         tenantSlug: "akonyalib",
@@ -86,32 +142,42 @@ describe("Tenant Subdomain Routing", () => {
 
   it("never rewrites API paths or static assets", () => {
     assert.deepEqual(
-      resolveTenantRequest("akonyalib.complace.co.ke", "/api/v1/auth/login"),
+      resolveTenantRequest(
+        "akonyalib.example.test",
+        "/api/v1/auth/login",
+        TEST_ROOT_DOMAIN,
+      ),
       { tenantSlug: null, rewritePath: null },
     );
     assert.deepEqual(
       resolveTenantRequest(
-        "akonyalib.complace.co.ke",
+        "akonyalib.example.test",
         "/_next/static/chunks/main.js",
+        TEST_ROOT_DOMAIN,
       ),
       { tenantSlug: null, rewritePath: null },
     );
     assert.deepEqual(
       resolveTenantRequest(
-        "akonyalib.complace.co.ke",
+        "akonyalib.example.test",
         "/brand/comonplace-mark.png",
+        TEST_ROOT_DOMAIN,
       ),
       { tenantSlug: null, rewritePath: null },
     );
     assert.deepEqual(
-      resolveTenantRequest("akonyalib.complace.co.ke", "/favicon.ico"),
+      resolveTenantRequest(
+        "akonyalib.example.test",
+        "/favicon.ico",
+        TEST_ROOT_DOMAIN,
+      ),
       { tenantSlug: null, rewritePath: null },
     );
   });
 
   it("strips spoofed x-tenant-slug headers from incoming requests", () => {
     const incoming = new Headers({
-      host: "app.complace.co.ke",
+      host: "app.example.test",
       "x-tenant-slug": "spoofed-library",
     });
     const centralHeaders = buildSanitizedTenantHeaders(incoming, null);

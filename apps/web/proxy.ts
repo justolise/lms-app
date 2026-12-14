@@ -6,7 +6,8 @@ import {
 } from "./lib/tenant-routing";
 
 export function proxy(request: NextRequest) {
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "complace.co.ke";
+  const rootDomain =
+    process.env.ROOT_DOMAIN || process.env.NEXT_PUBLIC_ROOT_DOMAIN || "";
   const { tenantSlug, rewritePath } = resolveTenantRequest(
     request.headers.get("host"),
     request.nextUrl.pathname,
