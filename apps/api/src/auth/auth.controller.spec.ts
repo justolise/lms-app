@@ -399,6 +399,7 @@ describe('AuthController', () => {
         tenantId: membership.tenantId,
         role: membership.role,
         deviceName: 'Test Browser',
+        mustChangePassword: false,
       });
 
       expect(response.cookie).toHaveBeenCalledTimes(2);
