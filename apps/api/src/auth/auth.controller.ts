@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  NotFoundException,
   Body,
   Controller,
   Delete,
@@ -23,6 +24,7 @@ import { SelectMembershipDto } from './dto/select-membership.dto.js';
 import { SessionService } from './session/session.service.js';
 import { TokenService } from './token/token.service.js';
 import { OtpService } from './otp/otp.service.js';
+import { PublicService } from '../public/public.service.js';
 import { AUTH_RATE_LIMITS } from './constants/auth-rate-limit.constants.js';
 import { RateLimit } from '../common/decorators/rate-limit.decorator.js';
 import { AccessTokenGuard } from '../common/guards/access-token.guard.js';
@@ -50,6 +52,7 @@ export class AuthController {
     private readonly sessionService: SessionService,
     private readonly tokenService: TokenService,
     private readonly otpService: OtpService,
+    private readonly publicService: PublicService,
   ) {}
 
   @Post('login')
@@ -70,19 +73,34 @@ export class AuthController {
       dto.password,
     );
 
-    const hostSlug = this.extractTenantSlugFromRequest(request);
+    const hostname = this.extractTenantHostnameFromRequest(request);
     const bodySlug = dto.tenantSlug?.trim().toLowerCase();
 
-    if (hostSlug && bodySlug && hostSlug !== bodySlug) {
+    let hostnameTenant: { id: string; slug: string } | null = null;
+    if (hostname) {
+      try {
+        hostnameTenant = await this.publicService.resolveTenantByHostname(hostname);
+      } catch (error) {
+        if (error instanceof NotFoundException) {
+          throw new UnauthorizedException('Invalid credentials');
+        }
+        throw error;
+      }
+    }
+
+    if (hostnameTenant && bodySlug && hostnameTenant.slug.toLowerCase() !== bodySlug) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const requiredSlug = hostSlug || bodySlug;
-    const memberships = requiredSlug
-      ? rawMemberships.filter(
-          (m) => (m.tenantSlug ?? '').toLowerCase() === requiredSlug,
-        )
-      : rawMemberships;
+    // A tenant hostname is authoritative: match the resolved tenant ID, not
+    // the hostname label (which may intentionally differ from tenants.slug).
+    const memberships = hostnameTenant
+      ? rawMemberships.filter((m) => m.tenantId === hostnameTenant?.id)
+      : bodySlug
+        ? rawMemberships.filter(
+            (m) => (m.tenantSlug ?? '').toLowerCase() === bodySlug,
+          )
+        : rawMemberships;
 
     if (memberships.length === 0) {
       throw new UnauthorizedException('Invalid credentials');
@@ -426,48 +444,40 @@ export class AuthController {
     return null;
   }
 
-  private extractTenantSlugFromRequest(request?: Request): string | null {
+  private extractTenantHostnameFromRequest(request?: Request): string | null {
     if (!request?.headers) return null;
+
     const rootDomain = (
       process.env.TENANT_ROOT_DOMAIN ||
       process.env.ROOT_DOMAIN ||
       ''
     )
       .trim()
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/^\\.+|\\.+$/g, '');
     if (!rootDomain) return null;
 
-    const candidates: string[] = [];
-    const originHeader = request.headers.origin;
-    if (typeof originHeader === 'string' && originHeader) {
-      try {
-        candidates.push(new URL(originHeader).hostname);
-      } catch {
-        // Ignore malformed origin
-      }
-    }
-    const refererHeader = request.headers.referer;
-    if (typeof refererHeader === 'string' && refererHeader) {
-      try {
-        candidates.push(new URL(refererHeader).hostname);
-      } catch {
-        // Ignore malformed referer
-      }
-    }
-    const forwardedHost = request.headers['x-forwarded-host'];
-    if (typeof forwardedHost === 'string' && forwardedHost) {
-      candidates.push(forwardedHost.split(',')[0].split(':')[0]);
+    // Express derives hostname from the request Host / trusted forwarded host.
+    // Do not use Origin or Referer as the tenant authority: clients can forge them.
+    const hostname = (request.hostname || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\\.$/, '');
+
+    if (!hostname || hostname === rootDomain || !hostname.endsWith(`.${rootDomain}`)) {
+      return null;
     }
 
+    const label = hostname.slice(0, -(rootDomain.length + 1));
     const reserved = new Set(['app', 'www', 'api']);
-    for (const raw of candidates) {
-      const host = raw.trim().toLowerCase();
-      if (!host.endsWith(`.${rootDomain}`)) continue;
-      const slug = host.slice(0, -(rootDomain.length + 1));
-      if (slug && !slug.includes('.') && !reserved.has(slug)) {
-        return slug;
-      }
+    if (reserved.has(label)) return null;
+
+    if (
+      label.includes('.') ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)
+    ) {
+      throw new UnauthorizedException('Invalid credentials');
     }
-    return null;
-  }
-}
+
+    return hostname;
+  }}
