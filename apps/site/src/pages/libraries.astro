@@ -58,7 +58,7 @@ if (apiUrl) {
               href={buildLibraryPortalHref(appUrl, lib.slug)}
               class="group block rounded-xl border border-border bg-surface p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
             >
-              <h3 class="font-serif text-lg font-bold text-forest-800 group-hover:text-primary mb-1.5">
+              <h3 class="font-serif text-lg font-bold text-forest-800 dark:text-gold-200 group-hover:text-primary mb-1.5">
                 {lib.name}
               </h3>
               {lib.address && (
@@ -126,7 +126,7 @@ if (apiUrl) {
 
           const title = document.createElement("h3");
           title.className =
-            "font-serif text-lg font-bold text-forest-800 group-hover:text-primary mb-1.5";
+            "font-serif text-lg font-bold text-forest-800 dark:text-gold-200 group-hover:text-primary mb-1.5";
           title.textContent = lib.name;
           card.appendChild(title);
 

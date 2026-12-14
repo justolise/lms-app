@@ -170,7 +170,7 @@ const { doc } = Astro.props;
     <div class="rounded-xl border border-border bg-surface p-6 sm:p-8 shadow-xs space-y-6">
       {doc.sections.map((sec) => (
         <section class="space-y-2">
-          <h2 class="font-serif text-lg font-bold text-forest-800">{sec.heading}</h2>
+          <h2 class="font-serif text-lg font-bold text-forest-800 dark:text-gold-200">{sec.heading}</h2>
           <p class="text-sm text-foreground/90 leading-relaxed">{sec.body}</p>
         </section>
       ))}

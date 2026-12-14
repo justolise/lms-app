@@ -17,7 +17,7 @@ const { contactEmail, supportEmail, appUrl } = getSitePublicEnv();
     <div class="rounded-xl border border-border bg-surface p-6 shadow-xs space-y-4">
       {contactEmail && (
         <div>
-          <h2 class="font-serif text-base font-bold text-forest-800">General Inquiries</h2>
+          <h2 class="font-serif text-base font-bold text-forest-800 dark:text-gold-200">General Inquiries</h2>
           <p class="text-sm text-muted-foreground">
             <a href={`mailto:${contactEmail}`} class="font-medium text-primary hover:underline">
               {contactEmail}
@@ -28,7 +28,7 @@ const { contactEmail, supportEmail, appUrl } = getSitePublicEnv();
 
       {supportEmail && (
         <div class={contactEmail ? "border-t border-border pt-4" : ""}>
-          <h2 class="font-serif text-base font-bold text-forest-800">Library Support</h2>
+          <h2 class="font-serif text-base font-bold text-forest-800 dark:text-gold-200">Library Support</h2>
           <p class="text-sm text-muted-foreground">
             <a href={`mailto:${supportEmail}`} class="font-medium text-primary hover:underline">
               {supportEmail}
@@ -38,7 +38,7 @@ const { contactEmail, supportEmail, appUrl } = getSitePublicEnv();
       )}
 
       <div class={contactEmail || supportEmail ? "border-t border-border pt-4" : ""}>
-        <h2 class="font-serif text-base font-bold text-forest-800">Library Membership</h2>
+        <h2 class="font-serif text-base font-bold text-forest-800 dark:text-gold-200">Library Membership</h2>
         <p class="text-sm text-muted-foreground">
           Looking to join a participating library?{" "}
           <a href={`${appUrl}/request-membership`} class="font-medium text-primary hover:underline">
