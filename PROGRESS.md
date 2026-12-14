@@ -13,13 +13,17 @@ Status meanings:
 
 A schema foundation, dependency, scaffold or historical test run does not by itself make a functional requirement `done`. Re-run checks before relying on test counts.
 
-## Approved additional capability — Library subdomains
+## Approved additional capability — Library subdomains and hostname aliases
 
 | Task | Status | Notes |
 | --- | --- | --- |
-| Backend domain registry and management API | doing | Branch `feat/library-subdomains-backend`; schema, migration and Platform Super Admin endpoints are being implemented. |
-| Public hostname resolution | doing | Active hostname resolves only when both the domain and tenant are ACTIVE. |
-| Frontend hostname routing and DNS/Vercel onboarding | todo | Planned after backend verification; DNS and Vercel registration remain manual. |
+| Backend domain registration | doing | Platform Super Admin endpoint accepts a validated hostname under the configured tenant root domain; creates `PENDING_DNS` and records the actor in the platform audit log. |
+| Domain approval and activation | doing | Existing MFA-protected Platform Super Admin status endpoint activates only an ACTIVE tenant's domain; operator must verify DNS and HTTPS manually before activation. |
+| Exact-host public resolution | doing | Existing registry lookup requires exact hostname, ACTIVE domain and ACTIVE tenant; no slug fallback. |
+| Tenant hostname routing | doing | Web proxy resolves the exact incoming hostname and rewrites to the tenant's canonical slug. |
+| Host-bound authentication | doing | Login resolves the trusted request hostname and matches memberships by tenant ID, not by hostname label. |
+| Regression tests and CI verification | todo | Added focused service/controller tests; run full API/web suites and CI before merge. |
+| Production DNS and domain registration | todo | Manual operational step after merge/deployment; no production records or DNS changed in this branch. |
 
 ## Phase 0 — Foundations
 
