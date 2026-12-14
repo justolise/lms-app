@@ -3,6 +3,7 @@
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
+import { resolveTenantSlugFromHost } from "@/lib/tenant-routing";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { MoreMenuDrawer } from "./more-menu-drawer";
 import { Sidebar } from "./sidebar";
@@ -30,11 +31,24 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       return;
     }
 
+    const hostSlug =
+      typeof window !== "undefined"
+        ? resolveTenantSlugFromHost(
+            window.location.hostname,
+            process.env.NEXT_PUBLIC_ROOT_DOMAIN || "",
+          )
+        : null;
+
+    // Never allow a session from another library on a tenant subdomain
+    if (hostSlug && user?.tenantSlug && hostSlug !== user.tenantSlug) {
+      router.replace("/library-not-found");
+      return;
+    }
+
     // Tenant Isolation Enforcement:
-    // If accessing /libraries/[slug]/workspace/*, the user's tenantSlug must match routeSlug
+    // Never silently switch tenants based on a mismatched /libraries/[slug]/workspace/* route
     if (routeSlug && user?.tenantSlug && routeSlug !== user.tenantSlug) {
-      // User belongs to another library - redirect to their library's workspace
-      router.replace(`/libraries/${user.tenantSlug}/workspace/dashboard`);
+      router.replace("/library-not-found");
       return;
     }
 

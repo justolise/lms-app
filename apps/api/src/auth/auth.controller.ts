@@ -56,6 +56,7 @@ export class AuthController {
   @RateLimit(AUTH_RATE_LIMITS.login)
   async login(
     @Body() dto: LoginDto,
+    @Req() request: Request,
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ) {
@@ -69,10 +70,17 @@ export class AuthController {
       dto.password,
     );
 
-    const requestedSlug = dto.tenantSlug?.trim().toLowerCase();
-    const memberships = requestedSlug
+    const hostSlug = this.extractTenantSlugFromRequest(request);
+    const bodySlug = dto.tenantSlug?.trim().toLowerCase();
+
+    if (hostSlug && bodySlug && hostSlug !== bodySlug) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const requiredSlug = hostSlug || bodySlug;
+    const memberships = requiredSlug
       ? rawMemberships.filter(
-          (m) => (m.tenantSlug ?? '').toLowerCase() === requestedSlug,
+          (m) => (m.tenantSlug ?? '').toLowerCase() === requiredSlug,
         )
       : rawMemberships;
 
@@ -415,6 +423,51 @@ export class AuthController {
       }
     }
 
+    return null;
+  }
+
+  private extractTenantSlugFromRequest(request?: Request): string | null {
+    if (!request?.headers) return null;
+    const rootDomain = (
+      process.env.TENANT_ROOT_DOMAIN ||
+      process.env.ROOT_DOMAIN ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+    if (!rootDomain) return null;
+
+    const candidates: string[] = [];
+    const originHeader = request.headers.origin;
+    if (typeof originHeader === 'string' && originHeader) {
+      try {
+        candidates.push(new URL(originHeader).hostname);
+      } catch {
+        // Ignore malformed origin
+      }
+    }
+    const refererHeader = request.headers.referer;
+    if (typeof refererHeader === 'string' && refererHeader) {
+      try {
+        candidates.push(new URL(refererHeader).hostname);
+      } catch {
+        // Ignore malformed referer
+      }
+    }
+    const forwardedHost = request.headers['x-forwarded-host'];
+    if (typeof forwardedHost === 'string' && forwardedHost) {
+      candidates.push(forwardedHost.split(',')[0].split(':')[0]);
+    }
+
+    const reserved = new Set(['app', 'www', 'api']);
+    for (const raw of candidates) {
+      const host = raw.trim().toLowerCase();
+      if (!host.endsWith(`.${rootDomain}`)) continue;
+      const slug = host.slice(0, -(rootDomain.length + 1));
+      if (slug && !slug.includes('.') && !reserved.has(slug)) {
+        return slug;
+      }
+    }
     return null;
   }
 }

@@ -83,6 +83,7 @@ describe('AuthController', () => {
           identifier: 'jane@example.com',
           password: 'password123',
         },
+        { headers: {} } as any,
         'Test Browser',
         response as unknown as Response,
       );
@@ -139,12 +140,53 @@ describe('AuthController', () => {
             password: 'Password123!',
             tenantSlug: 'greenpark',
           },
+          { headers: {} } as any,
           'Test Browser',
           response as any,
         ),
       ).rejects.toThrow(UnauthorizedException);
 
       expect(sessionService.createSession).not.toHaveBeenCalled();
+    });
+
+    it('rejects login when Origin subdomain is greenpark even if tenantSlug is omitted', async () => {
+      const originalRoot = process.env.TENANT_ROOT_DOMAIN;
+      process.env.TENANT_ROOT_DOMAIN = 'example.test';
+      try {
+        authService.verifyCredentials.mockResolvedValue([
+          {
+            userId: 'user-1',
+            tenantId: 'tenant-1',
+            tenantSlug: 'akonya-library',
+            tenantName: 'Akonya Library',
+            fullName: 'Test Patron',
+            role: 'MEMBER',
+          },
+        ]);
+
+        await expect(
+          controller.login(
+            {
+              type: 'EMAIL',
+              identifier: 'patron@example.com',
+              password: 'Password123!',
+            },
+            {
+              headers: { origin: 'https://greenpark.example.test' },
+            } as any,
+            'Test Browser',
+            response as any,
+          ),
+        ).rejects.toThrow(UnauthorizedException);
+
+        expect(sessionService.createSession).not.toHaveBeenCalled();
+      } finally {
+        if (originalRoot === undefined) {
+          delete process.env.TENANT_ROOT_DOMAIN;
+        } else {
+          process.env.TENANT_ROOT_DOMAIN = originalRoot;
+        }
+      }
     });
 
     it('auto-detects EMAIL when type is omitted and identifier contains @', async () => {
@@ -155,6 +197,7 @@ describe('AuthController', () => {
           identifier: 'jane@example.com',
           password: 'password123',
         },
+        { headers: {} } as any,
         'Test Browser',
         response as unknown as Response,
       );
@@ -174,6 +217,7 @@ describe('AuthController', () => {
           identifier: '0712345678',
           password: 'password123',
         },
+        { headers: {} } as any,
         'Test Browser',
         response as unknown as Response,
       );
@@ -207,6 +251,7 @@ describe('AuthController', () => {
           identifier: 'jane@example.com',
           password: 'password123',
         },
+        { headers: {} } as any,
         'Test Browser',
         response as unknown as Response,
       );
@@ -264,6 +309,7 @@ describe('AuthController', () => {
             identifier: 'jane@example.com',
             password: 'wrong-password',
           },
+          { headers: {} } as any,
           undefined,
           response as unknown as Response,
         ),
@@ -345,12 +391,53 @@ describe('AuthController', () => {
             password: 'Password123!',
             tenantSlug: 'greenpark',
           },
+          { headers: {} } as any,
           'Test Browser',
           response as any,
         ),
       ).rejects.toThrow(UnauthorizedException);
 
       expect(sessionService.createSession).not.toHaveBeenCalled();
+    });
+
+    it('rejects login when Origin subdomain is greenpark even if tenantSlug is omitted', async () => {
+      const originalRoot = process.env.TENANT_ROOT_DOMAIN;
+      process.env.TENANT_ROOT_DOMAIN = 'example.test';
+      try {
+        authService.verifyCredentials.mockResolvedValue([
+          {
+            userId: 'user-1',
+            tenantId: 'tenant-1',
+            tenantSlug: 'akonya-library',
+            tenantName: 'Akonya Library',
+            fullName: 'Test Patron',
+            role: 'MEMBER',
+          },
+        ]);
+
+        await expect(
+          controller.login(
+            {
+              type: 'EMAIL',
+              identifier: 'patron@example.com',
+              password: 'Password123!',
+            },
+            {
+              headers: { origin: 'https://greenpark.example.test' },
+            } as any,
+            'Test Browser',
+            response as any,
+          ),
+        ).rejects.toThrow(UnauthorizedException);
+
+        expect(sessionService.createSession).not.toHaveBeenCalled();
+      } finally {
+        if (originalRoot === undefined) {
+          delete process.env.TENANT_ROOT_DOMAIN;
+        } else {
+          process.env.TENANT_ROOT_DOMAIN = originalRoot;
+        }
+      }
     });
 
     it('rejects a library not included in the selection token', async () => {

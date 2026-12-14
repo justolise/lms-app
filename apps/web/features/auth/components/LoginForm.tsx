@@ -14,7 +14,11 @@ import { resolveTenantSlugFromHost } from "@/lib/tenant-routing";
 import { authService } from "../services/auth.service";
 import type { IdentifierType, LibraryMembership } from "../types/auth.types";
 
-export function LoginForm({ tenantSlug: propTenantSlug }: { tenantSlug?: string } = {}) {
+export function LoginForm({
+  tenantSlug: propTenantSlug,
+}: {
+  tenantSlug?: string;
+} = {}) {
   const router = useRouter();
   const params = useParams<{ slug?: string }>();
   const searchParams = useSearchParams();

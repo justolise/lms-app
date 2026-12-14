@@ -5,14 +5,18 @@ import {
   resolveTenantRequest,
 } from "./lib/tenant-routing";
 
-async function isTenantActive(tenantSlug: string): Promise<boolean> {
+type TenantVerificationResult = "active" | "not_found" | "unavailable";
+
+async function verifyTenantActive(
+  tenantSlug: string,
+): Promise<TenantVerificationResult> {
   const apiUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "")
     .trim()
     .replace(/\/+$/, "");
 
-  // If API URL is not configured (e.g. local unit/build checks), skip remote lookup
+  // Fail closed: never serve a tenant workspace if authoritative API URL is missing
   if (!apiUrl) {
-    return true;
+    return "unavailable";
   }
 
   try {
@@ -21,20 +25,22 @@ async function isTenantActive(tenantSlug: string): Promise<boolean> {
       {
         method: "GET",
         cache: "no-store",
-        signal: AbortSignal.timeout(3000),
+        signal: AbortSignal.timeout(4000),
       },
     );
-    return res.ok;
+    if (res.ok) return "active";
+    if (res.status === 404 || res.status === 400) return "not_found";
+    return "unavailable";
   } catch {
-    // On transient network error/cold start, let the page handle graceful error state
-    return true;
+    // Fail closed on timeout or network outage
+    return "unavailable";
   }
 }
 
 export async function proxy(request: NextRequest) {
   const rootDomain =
     process.env.ROOT_DOMAIN || process.env.NEXT_PUBLIC_ROOT_DOMAIN || "";
-  const { tenantSlug, rewritePath } = resolveTenantRequest(
+  const { tenantSlug, rewritePath, mismatch } = resolveTenantRequest(
     request.headers.get("host"),
     request.nextUrl.pathname,
     rootDomain,
@@ -45,15 +51,36 @@ export async function proxy(request: NextRequest) {
     tenantSlug,
   );
 
+  if (mismatch && rewritePath) {
+    const notFoundUrl = request.nextUrl.clone();
+    notFoundUrl.pathname = rewritePath;
+    return NextResponse.rewrite(notFoundUrl, {
+      status: 404,
+      request: { headers: requestHeaders },
+    });
+  }
+
   if (tenantSlug) {
-    const exists = await isTenantActive(tenantSlug);
-    if (!exists) {
+    const status = await verifyTenantActive(tenantSlug);
+    if (status === "not_found") {
       const notFoundUrl = request.nextUrl.clone();
       notFoundUrl.pathname = "/library-not-found";
       return NextResponse.rewrite(notFoundUrl, {
         status: 404,
         request: { headers: requestHeaders },
       });
+    }
+    if (status === "unavailable") {
+      return new NextResponse(
+        "Library workspace temporarily unavailable. Please try again shortly.",
+        {
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Retry-After": "10",
+          },
+        },
+      );
     }
   }
 

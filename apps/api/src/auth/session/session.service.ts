@@ -324,12 +324,14 @@ export class SessionService {
             eq(users.tenantId, sessions.tenantId),
           ),
         )
+        .innerJoin(tenants, eq(tenants.id, sessions.tenantId))
         .where(
           and(
             eq(sessions.tenantId, tenantId),
             eq(sessions.userId, userId),
             eq(sessions.id, sessionId),
             eq(users.status, 'ACTIVE'),
+            eq(tenants.status, 'ACTIVE'),
             isNull(sessions.revokedAt),
             gt(sessions.expiresAt, new Date()),
           ),

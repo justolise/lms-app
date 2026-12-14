@@ -17,6 +17,7 @@ const EXCLUDED_PATH_PREFIXES = [
 export interface TenantRouteResolution {
   tenantSlug: string | null;
   rewritePath: string | null;
+  mismatch: boolean;
 }
 
 /**
@@ -58,25 +59,34 @@ export function resolveTenantRequest(
 ): TenantRouteResolution {
   if (
     pathname === "/favicon.ico" ||
+    pathname === "/library-not-found" ||
     EXCLUDED_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   ) {
-    return { tenantSlug: null, rewritePath: null };
+    return { tenantSlug: null, rewritePath: null, mismatch: false };
   }
 
   const tenantSlug = resolveTenantSlugFromHost(rawHost, rootDomain);
   if (!tenantSlug) {
-    return { tenantSlug: null, rewritePath: null };
+    return { tenantSlug: null, rewritePath: null, mismatch: false };
   }
 
   const tenantBase = `/libraries/${tenantSlug}`;
 
-  // Avoid double-prefixing if already targeting `/libraries/{slug}...`
-  if (pathname === tenantBase || pathname.startsWith(`${tenantBase}/`)) {
-    return { tenantSlug, rewritePath: null };
+  // Hostname-to-path consistency: reject `/libraries/{otherSlug}...` on `{tenantSlug}.rootDomain`
+  if (pathname === "/libraries" || pathname.startsWith("/libraries/")) {
+    const pathSlug = pathname.split("/")[2]?.trim().toLowerCase();
+    if (!pathSlug || pathSlug !== tenantSlug) {
+      return {
+        tenantSlug,
+        rewritePath: "/library-not-found",
+        mismatch: true,
+      };
+    }
+    return { tenantSlug, rewritePath: null, mismatch: false };
   }
 
   if (pathname === "/") {
-    return { tenantSlug, rewritePath: tenantBase };
+    return { tenantSlug, rewritePath: tenantBase, mismatch: false };
   }
 
   if (
@@ -84,10 +94,14 @@ export function resolveTenantRequest(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     )
   ) {
-    return { tenantSlug, rewritePath: `${tenantBase}${pathname}` };
+    return {
+      tenantSlug,
+      rewritePath: `${tenantBase}${pathname}`,
+      mismatch: false,
+    };
   }
 
-  return { tenantSlug, rewritePath: null };
+  return { tenantSlug, rewritePath: null, mismatch: false };
 }
 
 /**

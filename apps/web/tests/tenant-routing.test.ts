@@ -75,6 +75,7 @@ describe("Tenant Subdomain Routing", () => {
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib",
+        mismatch: false,
       },
     );
 
@@ -87,6 +88,7 @@ describe("Tenant Subdomain Routing", () => {
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/login",
+        mismatch: false,
       },
     );
 
@@ -99,6 +101,7 @@ describe("Tenant Subdomain Routing", () => {
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/catalogue/book-123",
+        mismatch: false,
       },
     );
 
@@ -111,6 +114,7 @@ describe("Tenant Subdomain Routing", () => {
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/request-membership",
+        mismatch: false,
       },
     );
 
@@ -123,6 +127,7 @@ describe("Tenant Subdomain Routing", () => {
       {
         tenantSlug: "akonyalib",
         rewritePath: "/libraries/akonyalib/workspace/loans",
+        mismatch: false,
       },
     );
 
@@ -136,6 +141,35 @@ describe("Tenant Subdomain Routing", () => {
       {
         tenantSlug: "akonyalib",
         rewritePath: null,
+        mismatch: false,
+      },
+    );
+  });
+
+  it("rejects mismatched /libraries/{otherSlug} paths on a tenant hostname", () => {
+    assert.deepEqual(
+      resolveTenantRequest(
+        "greenpark.example.test",
+        "/libraries/akonya-library/workspace/dashboard",
+        TEST_ROOT_DOMAIN,
+      ),
+      {
+        tenantSlug: "greenpark",
+        rewritePath: "/library-not-found",
+        mismatch: true,
+      },
+    );
+
+    assert.deepEqual(
+      resolveTenantRequest(
+        "akonya-library.example.test",
+        "/libraries/greenpark/login",
+        TEST_ROOT_DOMAIN,
+      ),
+      {
+        tenantSlug: "akonya-library",
+        rewritePath: "/library-not-found",
+        mismatch: true,
       },
     );
   });
@@ -147,7 +181,7 @@ describe("Tenant Subdomain Routing", () => {
         "/api/v1/auth/login",
         TEST_ROOT_DOMAIN,
       ),
-      { tenantSlug: null, rewritePath: null },
+      { tenantSlug: null, rewritePath: null, mismatch: false },
     );
     assert.deepEqual(
       resolveTenantRequest(
@@ -155,7 +189,7 @@ describe("Tenant Subdomain Routing", () => {
         "/_next/static/chunks/main.js",
         TEST_ROOT_DOMAIN,
       ),
-      { tenantSlug: null, rewritePath: null },
+      { tenantSlug: null, rewritePath: null, mismatch: false },
     );
     assert.deepEqual(
       resolveTenantRequest(
@@ -163,7 +197,7 @@ describe("Tenant Subdomain Routing", () => {
         "/brand/comonplace-mark.png",
         TEST_ROOT_DOMAIN,
       ),
-      { tenantSlug: null, rewritePath: null },
+      { tenantSlug: null, rewritePath: null, mismatch: false },
     );
     assert.deepEqual(
       resolveTenantRequest(
@@ -171,7 +205,7 @@ describe("Tenant Subdomain Routing", () => {
         "/favicon.ico",
         TEST_ROOT_DOMAIN,
       ),
-      { tenantSlug: null, rewritePath: null },
+      { tenantSlug: null, rewritePath: null, mismatch: false },
     );
   });
 
