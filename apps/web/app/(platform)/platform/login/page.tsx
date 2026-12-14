@@ -115,7 +115,7 @@ export default function PlatformLoginPage() {
             Platform Administration
           </h1>
           <p className="text-xs text-muted-foreground">
-            Restricted access for ComonPlace Platform Super Administrators
+            Restricted access for ComPlace Platform Super Administrators
           </p>
         </div>
 

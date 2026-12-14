@@ -77,7 +77,7 @@ export default function PublicHomePage() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              ComonPlace brings libraries, readers and communities together
+              ComPlace brings libraries, readers and communities together
               through a simple, welcoming digital library experience.
             </p>
 
@@ -355,7 +355,7 @@ export default function PublicHomePage() {
               Looking to join a library or onboard your school?
             </h2>
             <p className="text-sm text-muted-foreground">
-              Request a library membership or speak with the ComonPlace team.
+              Request a library membership or speak with the ComPlace team.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

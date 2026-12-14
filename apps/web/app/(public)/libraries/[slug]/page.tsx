@@ -97,9 +97,7 @@ function LibraryPortalContent() {
               <Badge variant="success" className="text-[11px] font-mono">
                 CODE: {library.libraryCode}
               </Badge>
-              <span className="text-xs text-gold-200">
-                Powered by ComonPlace
-              </span>
+              <span className="text-xs text-gold-200">Powered by ComPlace</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
               {library.name}

@@ -122,7 +122,7 @@ function AcceptInviteForm() {
           Activate Your Account
         </h1>
         <p className="text-sm text-muted-foreground">
-          Set your password to join your library on ComonPlace.
+          Set your password to join your library on ComPlace.
         </p>
       </div>
 

@@ -32,8 +32,8 @@ function TenantLoginContent() {
             {libraryName || "Library Portal"}
           </h1>
           <p className="text-xs text-muted-foreground">
-            ComonPlace provides unified authentication across all libraries.
-            Sign in using your registered email address or phone number.
+            ComPlace provides unified authentication across all libraries. Sign
+            in using your registered email address or phone number.
           </p>
         </div>
 

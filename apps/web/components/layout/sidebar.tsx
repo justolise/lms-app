@@ -500,7 +500,7 @@ export function Sidebar({
             <ComonPlaceLogo variant="mark" size="sm" />
             <div className="flex flex-col min-w-0">
               <span className="text-[11px] font-semibold text-forest-800 dark:text-forest-200 tracking-tight">
-                ComonPlace
+                ComPlace
               </span>
               <span className="text-[10px] text-muted-foreground leading-none">
                 Knowledge. Community.

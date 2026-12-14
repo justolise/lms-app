@@ -56,7 +56,10 @@ export function ComonPlaceLogo({
       aria-label="ComPlace"
     >
       <span
-        className="inline-flex items-center justify-center shrink-0"
+        className={cn(
+          "inline-flex items-center justify-center shrink-0",
+          isLight && "rounded-md bg-white/95 p-0.5",
+        )}
         style={{ width: s.mark, height: s.mark }}
       >
         <Image
@@ -76,7 +79,7 @@ export function ComonPlaceLogo({
             className={cn(
               "font-serif font-bold tracking-tight",
               s.text,
-              isLight ? "text-[#FFF9EC]" : "text-[#092D5C]",
+              isLight ? "text-[#FFF9EC]" : "text-foreground",
             )}
           >
             ComPlace
