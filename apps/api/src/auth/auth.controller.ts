@@ -480,4 +480,5 @@ export class AuthController {
     }
 
     return hostname;
-  }}
+  }
+}
