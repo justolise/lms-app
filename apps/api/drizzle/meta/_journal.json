@@ -169,6 +169,13 @@
       "when": 1797250000000,
       "tag": "0023_phase9_notification_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797350000000,
+      "tag": "0024_core_runtime_permissions",
+      "breakpoints": true
     }
   ]
 }
