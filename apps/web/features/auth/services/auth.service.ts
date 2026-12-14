@@ -12,6 +12,7 @@ export const authService = {
     identifierOrType: string,
     passwordOrIdentifier: string,
     maybePassword?: string,
+    tenantSlug?: string,
   ) {
     let type: IdentifierType;
     let identifier: string;
@@ -31,6 +32,7 @@ export const authService = {
       type,
       identifier: identifier.trim(),
       password,
+      ...(tenantSlug ? { tenantSlug: tenantSlug.trim().toLowerCase() } : {}),
     });
   },
 

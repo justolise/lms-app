@@ -63,11 +63,18 @@ export class AuthController {
       dto.type ??
       (dto.identifier.includes('@') ? 'EMAIL' : 'PHONE');
 
-    const memberships = await this.authService.verifyCredentials(
+    const rawMemberships = await this.authService.verifyCredentials(
       type,
       dto.identifier,
       dto.password,
     );
+
+    const requestedSlug = dto.tenantSlug?.trim().toLowerCase();
+    const memberships = requestedSlug
+      ? rawMemberships.filter(
+          (m) => (m.tenantSlug ?? '').toLowerCase() === requestedSlug,
+        )
+      : rawMemberships;
 
     if (memberships.length === 0) {
       throw new UnauthorizedException('Invalid credentials');

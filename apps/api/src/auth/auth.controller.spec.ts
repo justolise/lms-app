@@ -119,6 +119,34 @@ describe('AuthController', () => {
       expect(result).not.toHaveProperty('refreshToken');
     });
 
+    it('rejects login when tenantSlug does not match any verified membership', async () => {
+      authService.verifyCredentials.mockResolvedValue([
+        {
+          userId: 'user-1',
+          tenantId: 'tenant-1',
+          tenantSlug: 'akonya-library',
+          tenantName: 'Akonya Library',
+          fullName: 'Test Patron',
+          role: 'MEMBER',
+        },
+      ]);
+
+      await expect(
+        controller.login(
+          {
+            type: 'EMAIL',
+            identifier: 'patron@example.com',
+            password: 'Password123!',
+            tenantSlug: 'greenpark',
+          },
+          'Test Browser',
+          response as any,
+        ),
+      ).rejects.toThrow(UnauthorizedException);
+
+      expect(sessionService.createSession).not.toHaveBeenCalled();
+    });
+
     it('auto-detects EMAIL when type is omitted and identifier contains @', async () => {
       authService.verifyCredentials.mockResolvedValue([membership]);
 
@@ -295,6 +323,34 @@ describe('AuthController', () => {
       });
       expect(result).not.toHaveProperty('accessToken');
       expect(result).not.toHaveProperty('refreshToken');
+    });
+
+    it('rejects login when tenantSlug does not match any verified membership', async () => {
+      authService.verifyCredentials.mockResolvedValue([
+        {
+          userId: 'user-1',
+          tenantId: 'tenant-1',
+          tenantSlug: 'akonya-library',
+          tenantName: 'Akonya Library',
+          fullName: 'Test Patron',
+          role: 'MEMBER',
+        },
+      ]);
+
+      await expect(
+        controller.login(
+          {
+            type: 'EMAIL',
+            identifier: 'patron@example.com',
+            password: 'Password123!',
+            tenantSlug: 'greenpark',
+          },
+          'Test Browser',
+          response as any,
+        ),
+      ).rejects.toThrow(UnauthorizedException);
+
+      expect(sessionService.createSession).not.toHaveBeenCalled();
     });
 
     it('rejects a library not included in the selection token', async () => {

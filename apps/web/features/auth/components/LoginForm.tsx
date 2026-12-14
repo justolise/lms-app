@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/feedback/alert";
 import { Badge } from "@/components/ui/badge";
@@ -10,14 +10,27 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useAuth } from "@/lib/auth/auth-context";
+import { resolveTenantSlugFromHost } from "@/lib/tenant-routing";
 import { authService } from "../services/auth.service";
 import type { IdentifierType, LibraryMembership } from "../types/auth.types";
 
-export function LoginForm() {
+export function LoginForm({ tenantSlug: propTenantSlug }: { tenantSlug?: string } = {}) {
   const router = useRouter();
+  const params = useParams<{ slug?: string }>();
   const searchParams = useSearchParams();
   const messageParam = searchParams.get("message");
   const { isAuthenticated, isLoading, refreshProfile } = useAuth();
+
+  const resolvedTenantSlug =
+    propTenantSlug ||
+    params?.slug ||
+    (typeof window !== "undefined"
+      ? resolveTenantSlugFromHost(
+          window.location.hostname,
+          process.env.NEXT_PUBLIC_ROOT_DOMAIN || "",
+        )
+      : null) ||
+    undefined;
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -57,7 +70,12 @@ export function LoginForm() {
       const type: IdentifierType =
         detectedType ?? (identifier.includes("@") ? "EMAIL" : "PHONE");
 
-      const data = await authService.login(type, identifier, password);
+      const data = await authService.login(
+        type,
+        identifier,
+        password,
+        resolvedTenantSlug,
+      );
 
       if (
         data.requiresLibrarySelection &&

@@ -14,4 +14,9 @@ export class LoginDto {
   @IsNotEmpty()
   @MaxLength(128)
   password!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  tenantSlug?: string;
 }

@@ -3,11 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { cn } from "@/utils/classnames";
+
+interface MobileNavItem {
+  label: string;
+  href: string;
+  permission?: Permission;
+  roles?: string[];
+  icon: React.ReactNode;
+}
 
 export function MobileBottomNav({ onMoreClick }: { onMoreClick: () => void }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, role, hasPermission } = useAuth();
 
   const getWorkspaceHref = (path: string) => {
     if (user?.tenantSlug) {
@@ -16,10 +25,30 @@ export function MobileBottomNav({ onMoreClick }: { onMoreClick: () => void }) {
     return path;
   };
 
-  const navItems = [
+  const navItems: MobileNavItem[] = [
+    {
+      label: "Home",
+      href: "/dashboard",
+      icon: (
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+          />
+        </svg>
+      ),
+    },
     {
       label: "Circulation",
       href: "/circulation",
+      permission: PERMISSIONS.CIRCULATION_CHECKOUT,
       icon: (
         <svg
           className="h-5 w-5"
@@ -39,6 +68,7 @@ export function MobileBottomNav({ onMoreClick }: { onMoreClick: () => void }) {
     {
       label: "Catalogue",
       href: "/catalogue",
+      permission: PERMISSIONS.CATALOGUE_READ,
       icon: (
         <svg
           className="h-5 w-5"
@@ -58,6 +88,7 @@ export function MobileBottomNav({ onMoreClick }: { onMoreClick: () => void }) {
     {
       label: "Holds",
       href: "/holds",
+      permission: PERMISSIONS.HOLDS_READ_OWN,
       icon: (
         <svg
           className="h-5 w-5"
@@ -77,6 +108,7 @@ export function MobileBottomNav({ onMoreClick }: { onMoreClick: () => void }) {
     {
       label: "Members",
       href: "/members",
+      permission: PERMISSIONS.MEMBERS_READ,
       icon: (
         <svg
           className="h-5 w-5"
@@ -93,14 +125,42 @@ export function MobileBottomNav({ onMoreClick }: { onMoreClick: () => void }) {
         </svg>
       ),
     },
+    {
+      label: "Guardian",
+      href: "/guardian",
+      roles: ["PARENT"],
+      icon: (
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+        </svg>
+      ),
+    },
   ];
+
+  const visibleNavItems = navItems
+    .filter((item) => {
+      if (item.roles && (!role || !item.roles.includes(role))) return false;
+      if (item.permission && !hasPermission(item.permission)) return false;
+      return true;
+    })
+    .slice(0, 4);
 
   return (
     <nav
       aria-label="Mobile Navigation"
       className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-border bg-surface px-2 shadow-lg lg:hidden"
     >
-      {navItems.map((item) => {
+      {visibleNavItems.map((item) => {
         const targetHref = getWorkspaceHref(item.href);
         const isActive =
           pathname === targetHref ||

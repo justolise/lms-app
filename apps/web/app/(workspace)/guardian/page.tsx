@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiClient } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import { useAuth } from "@/lib/auth/auth-context";
 
 interface LinkedMinor {
   relationshipId: string;
@@ -30,6 +31,7 @@ interface MinorLoan {
 }
 
 export default function GuardianPortalPage() {
+  const { role, isLoading: authLoading } = useAuth();
   const [minors, setMinors] = useState<LinkedMinor[]>([]);
   const [selectedMinor, setSelectedMinor] = useState<LinkedMinor | null>(null);
   const [loans, setLoans] = useState<MinorLoan[]>([]);
@@ -38,6 +40,11 @@ export default function GuardianPortalPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (role !== "PARENT") {
+      setLoading(false);
+      return;
+    }
     let active = true;
     async function loadMinors() {
       try {
@@ -61,7 +68,20 @@ export default function GuardianPortalPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authLoading, role]);
+
+  if (!authLoading && role !== "PARENT") {
+    return (
+      <div className="mx-auto max-w-md py-16 text-center space-y-3">
+        <h1 className="text-xl font-bold text-foreground">
+          Guardian Portal Restricted
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          This portal is only available to verified parent/guardian accounts.
+        </p>
+      </div>
+    );
+  }
 
   async function handleViewLoans(minor: LinkedMinor) {
     setSelectedMinor(minor);

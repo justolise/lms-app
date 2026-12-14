@@ -67,6 +67,7 @@ export class AuthService {
             .select({
               userId: users.id,
               tenantId: users.tenantId,
+              tenantSlug: tenants.slug,
               tenantName: tenants.name,
               fullName: users.fullName,
               role: users.role,
@@ -108,6 +109,7 @@ export class AuthService {
         verifiedMemberships.push({
           userId: account.userId,
           tenantId: account.tenantId,
+          tenantSlug: account.tenantSlug,
           tenantName: account.tenantName,
           fullName: account.fullName,
           role: account.role,

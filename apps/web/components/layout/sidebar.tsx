@@ -78,7 +78,7 @@ const DESK_NAV_ITEMS: NavEntry[] = [
   {
     label: "Holds & Reservations",
     href: "/holds",
-    permission: PERMISSIONS.HOLDS_READ_ALL,
+    permission: PERMISSIONS.HOLDS_READ_OWN,
     icon: ({ className }) => (
       <svg
         className={className}
@@ -160,7 +160,7 @@ const ADMIN_NAV_ITEMS: NavEntry[] = [
   {
     label: "Categories Tree",
     href: "/categories",
-    permission: PERMISSIONS.CATEGORIES_READ,
+    permission: PERMISSIONS.CATEGORIES_MANAGE,
     icon: ({ className }) => (
       <svg
         className={className}

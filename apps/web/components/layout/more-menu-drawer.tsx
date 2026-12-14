@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
 export function MoreMenuDrawer({
@@ -12,7 +13,7 @@ export function MoreMenuDrawer({
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const { user, role, logout } = useAuth();
+  const { user, role, hasPermission, logout } = useAuth();
 
   if (!isOpen) return null;
 
@@ -67,43 +68,60 @@ export function MoreMenuDrawer({
           >
             Dashboard
           </Link>
-          <Link
-            href={getWorkspaceHref("/fines")}
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
-          >
-            Fines & Waivers Desk
-          </Link>
-          <Link
-            href={getWorkspaceHref("/categories")}
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
-          >
-            Categories Tree
-          </Link>
-          <Link
-            href={getWorkspaceHref("/member-types")}
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
-          >
-            Member Types & Policies
-          </Link>
-          {role === "ADMIN" && (
+          {role === "PARENT" && (
+            <Link
+              href={getWorkspaceHref("/guardian")}
+              onClick={onClose}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
+            >
+              Guardian Portal
+            </Link>
+          )}
+          {hasPermission(PERMISSIONS.CIRCULATION_OVERRIDE) && (
+            <Link
+              href={getWorkspaceHref("/fines")}
+              onClick={onClose}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
+            >
+              Fines &amp; Waivers Desk
+            </Link>
+          )}
+          {hasPermission(PERMISSIONS.CATEGORIES_MANAGE) && (
+            <Link
+              href={getWorkspaceHref("/categories")}
+              onClick={onClose}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
+            >
+              Categories Tree
+            </Link>
+          )}
+          {hasPermission(PERMISSIONS.MEMBER_TYPES_READ) && (
+            <Link
+              href={getWorkspaceHref("/member-types")}
+              onClick={onClose}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
+            >
+              Member Types &amp; Policies
+            </Link>
+          )}
+          {hasPermission(PERMISSIONS.TENANT_PROFILE_MANAGE) && (
             <Link
               href={getWorkspaceHref("/settings")}
               onClick={onClose}
               className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
             >
-              Library Profile & Settings
+              Library Profile &amp; Settings
             </Link>
           )}
-          <Link
-            href={getWorkspaceHref("/users")}
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
-          >
-            Staff Directory
-          </Link>
+          {hasPermission(PERMISSIONS.USERS_DIRECTORY_READ) && (
+            <Link
+              href={getWorkspaceHref("/users")}
+              onClick={onClose}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
+            >
+              Staff Directory
+            </Link>
+          )}
 
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-3 py-2 pt-4">
             Preferences & Account

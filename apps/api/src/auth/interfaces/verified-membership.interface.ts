@@ -8,6 +8,7 @@ import type { AuthRole } from '../../common/types/auth-role.js';
 export interface VerifiedMembership {
   userId: string;
   tenantId: string;
+  tenantSlug?: string;
   tenantName: string;
   fullName: string;
   role: Exclude<AuthRole, 'GUEST'>;
