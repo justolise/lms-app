@@ -68,7 +68,10 @@ export function resolveTenantRequest(
 
   const hostSlug = resolveTenantSlugFromHost(rawHost, rootDomain);
   const tenantSlug = canonicalTenantSlug ?? hostSlug;
-  if (!tenantSlug || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(tenantSlug)) {
+  if (
+    !tenantSlug ||
+    !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(tenantSlug)
+  ) {
     return { tenantSlug: null, rewritePath: null, mismatch: false };
   }
 
