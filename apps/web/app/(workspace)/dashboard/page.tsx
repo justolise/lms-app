@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { Alert } from "@/components/feedback/alert";
+import { WidgetErrorBoundary } from "@/components/feedback/widget-error-boundary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -277,11 +278,13 @@ function DashboardContent() {
 
         {/* Patron's Loans Ledger */}
         <div className="space-y-2">
-          <LoansLedger
-            userId={user?.id}
-            title="My Borrowed Books"
-            description="All active and past book loans issued to your account."
-          />
+          <WidgetErrorBoundary title="Borrowed books section temporarily unavailable">
+            <LoansLedger
+              userId={user?.id}
+              title="My Borrowed Books"
+              description="All active and past book loans issued to your account."
+            />
+          </WidgetErrorBoundary>
         </div>
 
         {/* Patron's Active Holds */}
@@ -295,7 +298,9 @@ function DashboardContent() {
                 Manage your held items and monitor pickup notifications.
               </p>
             </div>
-            <MyHoldsList />
+            <WidgetErrorBoundary title="Reservations section temporarily unavailable">
+              <MyHoldsList />
+            </WidgetErrorBoundary>
           </div>
         </div>
       </div>
