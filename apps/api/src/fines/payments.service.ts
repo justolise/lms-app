@@ -174,9 +174,14 @@ export class PaymentsService {
         `${shortCode}${passkey}${timestamp}`,
       ).toString('base64');
 
-      const callbackBase = (
-        process.env.API_URL || 'https://api.complace.co.ke'
-      ).replace(/\/+$/, '');
+      const callbackBase = (process.env.API_URL ?? '')
+        .trim()
+        .replace(/\/+$/, '');
+      if (!callbackBase) {
+        throw new BadRequestException(
+          'API_URL must be configured to initiate M-Pesa STK Push callbacks',
+        );
+      }
 
       const stkRes = await fetch(`${baseUrl}/mpesa/stkpush/v1/processrequest`, {
         method: 'POST',

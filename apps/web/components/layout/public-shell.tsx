@@ -7,7 +7,9 @@ import { ComonPlaceLogo } from "@/components/brand/comonplace-logo";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://complace.co.ke";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
 
 const NAV_LINKS = [
   { href: "/browse", label: "Catalogue" },

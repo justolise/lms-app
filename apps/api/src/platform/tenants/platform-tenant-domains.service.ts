@@ -8,17 +8,33 @@ import { and, eq } from 'drizzle-orm';
 import { DatabaseService } from '../../database/database.service.js';
 import { libraryDomains, platformAuditLogs, tenants } from '../../database/schema.js';
 
-const DOMAIN_SUFFIX = 'complace.co.ke';
-
 @Injectable()
 export class PlatformTenantDomainsService {
   constructor(private readonly database: DatabaseService) {}
 
+  private getDomainSuffix(): string {
+    const suffix = (
+      process.env.TENANT_ROOT_DOMAIN ||
+      process.env.ROOT_DOMAIN ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+    if (!suffix) {
+      throw new BadRequestException(
+        'TENANT_ROOT_DOMAIN must be configured before registering library subdomains',
+      );
+    }
+    return suffix;
+  }
+
   private hostnameForSlug(slug: string): string {
-    const hostname = `${slug.trim().toLowerCase()}.${DOMAIN_SUFFIX}`;
+    const domainSuffix = this.getDomainSuffix();
+    const cleanSlug = slug.trim().toLowerCase();
+    const hostname = `${cleanSlug}.${domainSuffix}`;
     if (
       hostname.length > 253 ||
-      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.complace\.co\.ke$/.test(hostname)
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(cleanSlug)
     ) {
       throw new BadRequestException('The tenant slug cannot form a valid ComPlace subdomain');
     }

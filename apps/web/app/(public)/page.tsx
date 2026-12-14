@@ -363,7 +363,7 @@ export default function PublicHomePage() {
               <Button variant="primary">Request Membership</Button>
             </Link>
             <a
-              href={`${process.env.NEXT_PUBLIC_SITE_URL || "https://complace.co.ke"}/for-schools-libraries`}
+              href={`${(process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "")}/for-schools-libraries`}
             >
               <Button variant="outline">For Schools &amp; Libraries</Button>
             </a>

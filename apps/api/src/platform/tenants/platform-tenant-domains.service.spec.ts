@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BadRequestException,
   ConflictException,
@@ -16,11 +16,13 @@ function selectResult(rows: unknown[]) {
 }
 
 describe('PlatformTenantDomainsService', () => {
+  const originalTenantRootDomain = process.env.TENANT_ROOT_DOMAIN;
   let service: PlatformTenantDomainsService;
   let tx: any;
   let database: any;
 
   beforeEach(() => {
+    process.env.TENANT_ROOT_DOMAIN = 'complace.co.ke';
     tx = {
       select: vi.fn(),
       insert: vi.fn(),
@@ -33,6 +35,14 @@ describe('PlatformTenantDomainsService', () => {
       },
     };
     service = new PlatformTenantDomainsService(database);
+  });
+
+  afterEach(() => {
+    if (originalTenantRootDomain === undefined) {
+      delete process.env.TENANT_ROOT_DOMAIN;
+    } else {
+      process.env.TENANT_ROOT_DOMAIN = originalTenantRootDomain;
+    }
   });
 
   it('registers a slug-derived hostname as PENDING_DNS and writes its audit in one transaction', async () => {

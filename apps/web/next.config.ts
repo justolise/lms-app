@@ -28,10 +28,19 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {
-    const targetApiUrl =
+    const configuredApiUrl = (
       process.env.API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "http://127.0.0.1:3000";
+      ""
+    ).trim();
+
+    if (!configuredApiUrl && process.env.VERCEL_ENV === "production") {
+      throw new Error(
+        "Missing required API_URL or NEXT_PUBLIC_API_URL for production build.",
+      );
+    }
+
+    const targetApiUrl = configuredApiUrl || "http://127.0.0.1:3000";
 
     return [
       {
