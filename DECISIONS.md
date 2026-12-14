@@ -23,15 +23,18 @@ This file records product-owner-approved decisions and material technical decisi
 - PostgreSQL full-text search is the intended search approach; catalogue/search implementation remains pending.
 - Use Docker Compose for local supporting services. Current `compose.yaml` starts Redis only; PostgreSQL is provisioned separately.
 
-## Approved library subdomain decision
+## Approved library subdomain and hostname alias decision
 
-- Each library receives at most one platform-managed subdomain derived from its existing tenant slug: `<slug>.complace.co.ke`.
-- Domain registration begins in `PENDING_DNS`; it becomes `ACTIVE` only after an operator has manually verified DNS and HTTPS and a Platform Super Admin activates it.
+- Each library has at most one platform-managed hostname under `complace.co.ke`. The default remains `<tenant-slug>.complace.co.ke`, but the Platform Super Admin may register a validated alias selected for that tenant.
+- A hostname alias does not change the canonical `tenants.slug`. For example, `akonya.complace.co.ke` resolves to the existing canonical tenant slug `akonya-library`.
+- Registration accepts an explicit hostname, normalizes it to lowercase, and validates that it is exactly one subdomain label under the configured tenant root domain. Invalid labels and reserved platform labels are rejected. The hostname must be unique, and the tenant must be ACTIVE.
+- Domain registration begins in `PENDING_DNS`; it becomes `ACTIVE` only after an operator has manually verified DNS and HTTPS and a Platform Super Admin activates it through the MFA-protected platform endpoint.
 - DNS remains authoritative in Cloudflare. The hostname is added manually to the existing Vercel project, and the exact DNS target supplied by Vercel is used; no target is hardcoded.
 - The platform domain registry is global routing metadata, not tenant member data. Tenant membership, access-token tenant claims, and PostgreSQL RLS remain the authorization boundary.
+- Public routing resolves the exact incoming hostname through the active domain registry, then rewrites requests using the tenant's canonical slug. Authentication resolves the same hostname and binds the session to the resolved tenant ID.
 - Unknown, disabled, pending, or suspended-tenant hostnames fail closed. Existing `/libraries/:slug` routes remain supported.
 - Domain records are disabled rather than deleted so lifecycle changes remain auditable.
-- This is an explicitly approved additional capability; no new requirement ID is inferred.
+- This is an explicitly approved additional capability; no new requirement ID is inferred. The alias selection for Akonya Library (`akonya.complace.co.ke`) was approved on 14 December 2026.
 
 ## Database and tenant isolation decisions
 
