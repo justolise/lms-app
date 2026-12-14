@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getSitePublicEnv } from "../../lib/env";
+
+const { supportEmail } = getSitePublicEnv();
 
 const policies = [
   {
@@ -106,10 +109,16 @@ const policies = [
       <h3 class="text-sm font-semibold text-foreground">Questions or Legal Enquiries?</h3>
       <p>
         For regulatory inquiries, Data Protection Officer requests, or incident disclosures, contact
-        the ComPlace Data Governance desk at{" "}
-        <a href="mailto:support@complace.co.ke" class="text-primary underline">
-          support@complace.co.ke
-        </a>.
+        the ComPlace Data Governance desk{supportEmail ? (
+          <>
+            {" "}at{" "}
+            <a href={`mailto:${supportEmail}`} class="text-primary underline">
+              {supportEmail}
+            </a>
+          </>
+        ) : (
+          <> via our <a href="/contact" class="text-primary underline">Contact page</a></>
+        )}.
       </p>
     </div>
   </section>

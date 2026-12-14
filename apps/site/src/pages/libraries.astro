@@ -1,28 +1,27 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getSitePublicEnv } from "../lib/env";
+import {
+  buildLibraryPortalHref,
+  normalizePublicLibraries,
+  type PublicLibrary,
+} from "../lib/libraries-directory";
 
-interface PublicLibrary {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  address?: string | null;
-}
+const { apiUrl, appUrl } = getSitePublicEnv();
 
-const apiUrl = import.meta.env.PUBLIC_API_URL || "https://api.complace.co.ke";
-const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.complace.co.ke";
-
-let libraries: PublicLibrary[] = [];
-try {
-  const res = await fetch(`${apiUrl}/api/v1/public/libraries`, {
-    signal: AbortSignal.timeout(4000),
-  });
-  if (res.ok) {
-    const data = await res.json();
-    libraries = Array.isArray(data) ? data : data?.libraries || [];
+let initialLibraries: PublicLibrary[] = [];
+if (apiUrl) {
+  try {
+    const res = await fetch(`${apiUrl}/api/v1/public/libraries`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      initialLibraries = normalizePublicLibraries(data);
+    }
+  } catch {
+    initialLibraries = [];
   }
-} catch {
-  libraries = [];
 }
 ---
 
@@ -37,37 +36,123 @@ try {
       </p>
     </div>
 
-    {libraries.length === 0 ? (
-      <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
-        <p class="text-sm text-muted-foreground">
-          Visit{" "}
-          <a href={`${appUrl}/browse`} class="font-semibold text-primary hover:underline">
-            the live library directory
-          </a>{" "}
-          to browse participating libraries.
-        </p>
-      </div>
-    ) : (
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {libraries.map((lib) => (
-          <a
-            href={`${appUrl}/libraries/${lib.slug}`}
-            class="group block rounded-xl border border-border bg-surface p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
-          >
-            <h3 class="font-serif text-lg font-bold text-forest-800 group-hover:text-primary mb-1.5">
-              {lib.name}
-            </h3>
-            {lib.address && (
-              <p class="text-xs text-muted-foreground mb-2">{lib.address}</p>
-            )}
-            {lib.description && (
-              <p class="text-sm text-foreground/85 leading-relaxed line-clamp-3">
-                {lib.description}
-              </p>
-            )}
-          </a>
-        ))}
-      </div>
-    )}
+    <div
+      id="libraries-directory"
+      data-api-url={apiUrl}
+      data-app-url={appUrl}
+    >
+      {initialLibraries.length === 0 ? (
+        <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
+          <p class="text-sm text-muted-foreground">
+            Visit{" "}
+            <a href={`${appUrl}/browse`} class="font-semibold text-primary hover:underline">
+              the live library directory
+            </a>{" "}
+            to browse participating libraries.
+          </p>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {initialLibraries.map((lib) => (
+            <a
+              href={buildLibraryPortalHref(appUrl, lib.slug)}
+              class="group block rounded-xl border border-border bg-surface p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
+            >
+              <h3 class="font-serif text-lg font-bold text-forest-800 group-hover:text-primary mb-1.5">
+                {lib.name}
+              </h3>
+              {lib.address && (
+                <p class="text-xs text-muted-foreground mb-2">{lib.address}</p>
+              )}
+              {lib.description && (
+                <p class="text-sm text-foreground/85 leading-relaxed line-clamp-3">
+                  {lib.description}
+                </p>
+              )}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
   </section>
+
+  <script>
+    import {
+      buildLibraryPortalHref,
+      normalizePublicLibraries,
+    } from "../lib/libraries-directory";
+
+    async function refreshLibraries() {
+      const container = document.getElementById("libraries-directory");
+      if (!container) return;
+
+      const apiUrl = container.dataset.apiUrl || "";
+      const appUrl = container.dataset.appUrl || "";
+      if (!apiUrl) return;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/v1/public/libraries`, {
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!res.ok) return;
+
+        const payload = await res.json();
+        const libraries = normalizePublicLibraries(payload);
+
+        if (libraries.length === 0) {
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "rounded-xl border border-border bg-surface p-6 shadow-xs";
+          const p = document.createElement("p");
+          p.className = "text-sm text-muted-foreground";
+          p.textContent = "No active public libraries are listed yet. ";
+          const link = document.createElement("a");
+          link.href = `${appUrl}/browse`;
+          link.className = "font-semibold text-primary hover:underline";
+          link.textContent = "Open the catalogue browser";
+          p.appendChild(link);
+          emptyCard.appendChild(p);
+          container.replaceChildren(emptyCard);
+          return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6";
+
+        for (const lib of libraries) {
+          const card = document.createElement("a");
+          card.href = buildLibraryPortalHref(appUrl, lib.slug);
+          card.className =
+            "group block rounded-xl border border-border bg-surface p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all";
+
+          const title = document.createElement("h3");
+          title.className =
+            "font-serif text-lg font-bold text-forest-800 group-hover:text-primary mb-1.5";
+          title.textContent = lib.name;
+          card.appendChild(title);
+
+          if (lib.address) {
+            const addr = document.createElement("p");
+            addr.className = "text-xs text-muted-foreground mb-2";
+            addr.textContent = lib.address;
+            card.appendChild(addr);
+          }
+
+          if (lib.description) {
+            const desc = document.createElement("p");
+            desc.className = "text-sm text-foreground/85 leading-relaxed line-clamp-3";
+            desc.textContent = lib.description;
+            card.appendChild(desc);
+          }
+
+          grid.appendChild(card);
+        }
+
+        container.replaceChildren(grid);
+      } catch {
+        // Keep initial static fallback when API is unreachable
+      }
+    }
+
+    refreshLibraries();
+  </script>
 </BaseLayout>

@@ -1,5 +1,8 @@
-o ---
+---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getSitePublicEnv } from "../lib/env";
+
+const { contactEmail, supportEmail, appUrl } = getSitePublicEnv();
 ---
 
 <BaseLayout title="Contact — ComPlace">
@@ -12,21 +15,35 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </p>
 
     <div class="rounded-xl border border-border bg-surface p-6 shadow-xs space-y-4">
-      <div>
-        <h2 class="font-serif text-base font-bold text-forest-800">General Inquiries</h2>
-        <p class="text-sm text-muted-foreground">
-          <a href="mailto:info@complace.co.ke" class="font-medium text-primary hover:underline">
-            info@complace.co.ke
-          </a>
-        </p>
-      </div>
+      {contactEmail && (
+        <div>
+          <h2 class="font-serif text-base font-bold text-forest-800">General Inquiries</h2>
+          <p class="text-sm text-muted-foreground">
+            <a href={`mailto:${contactEmail}`} class="font-medium text-primary hover:underline">
+              {contactEmail}
+            </a>
+          </p>
+        </div>
+      )}
 
-      <div class="border-t border-border pt-4">
-        <h2 class="font-serif text-base font-bold text-forest-800">Library Support</h2>
+      {supportEmail && (
+        <div class={contactEmail ? "border-t border-border pt-4" : ""}>
+          <h2 class="font-serif text-base font-bold text-forest-800">Library Support</h2>
+          <p class="text-sm text-muted-foreground">
+            <a href={`mailto:${supportEmail}`} class="font-medium text-primary hover:underline">
+              {supportEmail}
+            </a>
+          </p>
+        </div>
+      )}
+
+      <div class={contactEmail || supportEmail ? "border-t border-border pt-4" : ""}>
+        <h2 class="font-serif text-base font-bold text-forest-800">Library Membership</h2>
         <p class="text-sm text-muted-foreground">
-          <a href="mailto:support@complace.co.ke" class="font-medium text-primary hover:underline">
-            support@complace.co.ke
-          </a>
+          Looking to join a participating library?{" "}
+          <a href={`${appUrl}/request-membership`} class="font-medium text-primary hover:underline">
+            Submit a membership enquiry
+          </a>.
         </p>
       </div>
     </div>

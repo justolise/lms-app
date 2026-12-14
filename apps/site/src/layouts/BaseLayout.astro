@@ -1,4 +1,5 @@
 ir are n---
+import { getSitePublicEnv } from "../lib/env";
 import "../styles/global.css";
 
 interface Props {
@@ -11,7 +12,8 @@ const {
   description = "A modern multi-tenant library management platform serving schools, educational institutions, and community libraries in Kenya and East Africa.",
 } = Astro.props;
 
-const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.complace.co.ke";
+const { appUrl, siteUrl } = getSitePublicEnv();
+const siteHostLabel = siteUrl ? siteUrl.replace(/^https?:\/\//, "") : "ComPlace";
 const currentYear = new Date().getFullYear();
 
 const navLinks = [
@@ -174,7 +176,7 @@ const footerColumns = [
 
         <div class="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/70">
           <p>&copy; {currentYear} ComPlace. Built for libraries across Kenya and East Africa.</p>
-          <p>complace.co.ke</p>
+          <p>{siteHostLabel}</p>
         </div>
       </div>
     </footer>
