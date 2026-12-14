@@ -50,8 +50,8 @@ export class NotificationsSchedulerService implements OnModuleInit, OnModuleDest
 
   /**
    * Runs a complete scan and dispatch cycle across all active tenants.
-   * Uses Postgres advisory lock (Concept 33: Leader Election / Concept 38: Distributed Locks)
-   * to guarantee only one node/worker processes notifications at any given time.
+   * Uses a session-pinned Postgres advisory lock via DatabaseService.withAdvisoryLock
+   * so lock acquisition and release always happen on the same database connection.
    */
   async runScheduledCycle(): Promise<void> {
     if (this.isProcessing) {
@@ -60,40 +60,26 @@ export class NotificationsSchedulerService implements OnModuleInit, OnModuleDest
 
     this.isProcessing = true;
     try {
-      // 1. Try to acquire the session-level advisory lock
-      const lockResult = await this.database.db.execute<{ locked: boolean }>(
-        sql`SELECT pg_try_advisory_lock(${NOTIFICATION_CRON_LOCK_ID}) AS locked`,
-      );
+      await this.database.withAdvisoryLock(
+        NOTIFICATION_CRON_LOCK_ID,
+        async () => {
+          const activeTenants = await this.database.db
+            .select({ id: tenants.id, name: tenants.name })
+            .from(tenants)
+            .where(sql`${tenants.status} = 'ACTIVE'`);
 
-      const hasLock = lockResult.rows[0]?.locked === true;
-      if (!hasLock) {
-        // Another instance is already running the notification cycle
-        return;
-      }
-
-      try {
-        // 2. Fetch all ACTIVE tenants
-        const activeTenants = await this.database.db
-          .select({ id: tenants.id, name: tenants.name })
-          .from(tenants)
-          .where(sql`${tenants.status} = 'ACTIVE'`);
-
-        for (const tenant of activeTenants) {
-          try {
-            await this.notificationsService.scanLoanReminders(tenant.id);
-            await this.notificationsService.dispatchPending(tenant.id);
-          } catch (tenantErr) {
-            this.logger.warn(
-              `Error processing notifications for tenant ${tenant.id} (${tenant.name}): ${(tenantErr as Error).message}`,
-            );
+          for (const tenant of activeTenants) {
+            try {
+              await this.notificationsService.scanLoanReminders(tenant.id);
+              await this.notificationsService.dispatchPending(tenant.id);
+            } catch (tenantErr) {
+              this.logger.warn(
+                `Error processing notifications for tenant ${tenant.id} (${tenant.name}): ${(tenantErr as Error).message}`,
+              );
+            }
           }
-        }
-      } finally {
-        // 3. Release the advisory lock
-        await this.database.db.execute(
-          sql`SELECT pg_advisory_unlock(${NOTIFICATION_CRON_LOCK_ID})`,
-        );
-      }
+        },
+      );
     } catch (err) {
       this.logger.error(`Failed during scheduled cycle: ${(err as Error).message}`);
     } finally {

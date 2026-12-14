@@ -53,6 +53,40 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * Acquires and releases a session-level PostgreSQL advisory lock on a single
+   * checked-out PoolClient so pooled connections never leak or mismatch locks.
+   */
+  async withAdvisoryLock(
+    lockId: number,
+    callback: () => Promise<void>,
+  ): Promise<boolean> {
+    const client = await this.pool.connect();
+    let hasLock = false;
+    let releaseWithError = false;
+    try {
+      const res = await client.query<{ locked: boolean }>(
+        'SELECT pg_try_advisory_lock($1) AS locked',
+        [lockId],
+      );
+      hasLock = res.rows[0]?.locked === true;
+      if (!hasLock) {
+        return false;
+      }
+      await callback();
+      return true;
+    } finally {
+      if (hasLock) {
+        try {
+          await client.query('SELECT pg_advisory_unlock($1)', [lockId]);
+        } catch {
+          releaseWithError = true;
+        }
+      }
+      client.release(releaseWithError);
+    }
+  }
+
   async onModuleInit(): Promise<void> {
     await this.db.execute(sql`SELECT 1`);
   }
