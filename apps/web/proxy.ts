@@ -93,6 +93,10 @@ export async function proxy(request: NextRequest) {
     .toLowerCase()
     .replace(/^\.+|\.+$/g, "");
 
+  if (!rootDomain && process.env.NODE_ENV === "production") {
+    return unavailableResponse();
+  }
+
   const rawHost = request.headers.get("host");
   const isTenantHost = isTenantHostnameCandidate(rawHost, rootDomain);
   const hostSlug = resolveTenantSlugFromHost(rawHost, rootDomain);
