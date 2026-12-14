@@ -7,49 +7,60 @@ import { ComonPlaceLogo } from "@/components/brand/comonplace-logo";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://complace.co.ke";
+
 const NAV_LINKS = [
   { href: "/browse", label: "Catalogue" },
-  { href: "/about", label: "About" },
-  { href: "/features", label: "Features" },
-  { href: "/for-schools-libraries", label: "For Schools & Libraries" },
-  { href: "/contact", label: "Contact" },
+  { href: `${SITE_URL}/about`, label: "About" },
+  { href: `${SITE_URL}/features`, label: "Features" },
+  {
+    href: `${SITE_URL}/for-schools-libraries`,
+    label: "For Schools & Libraries",
+  },
+  { href: `${SITE_URL}/contact`, label: "Contact" },
 ];
 
 const FOOTER_COLUMNS = [
   {
     heading: "Platform",
     links: [
-      { href: "/about", label: "About ComPlace" },
-      { href: "/features", label: "Features" },
-      { href: "/for-schools-libraries", label: "For Schools & Libraries" },
+      { href: `${SITE_URL}/about`, label: "About ComPlace" },
+      { href: `${SITE_URL}/features`, label: "Features" },
+      {
+        href: `${SITE_URL}/for-schools-libraries`,
+        label: "For Schools & Libraries",
+      },
       { href: "/browse", label: "Browse Catalogue" },
     ],
   },
   {
     heading: "Legal & Privacy",
     links: [
-      { href: "/legal/terms-of-service", label: "Terms of Service" },
-      { href: "/legal/privacy-policy", label: "Privacy Policy (KDPA)" },
-      { href: "/legal/acceptable-use", label: "Acceptable Use" },
-      { href: "/legal/cookies", label: "Cookie Policy" },
+      { href: `${SITE_URL}/legal/terms-of-service`, label: "Terms of Service" },
+      {
+        href: `${SITE_URL}/legal/privacy-policy`,
+        label: "Privacy Policy (KDPA)",
+      },
+      { href: `${SITE_URL}/legal/acceptable-use`, label: "Acceptable Use" },
+      { href: `${SITE_URL}/legal/cookies`, label: "Cookie Policy" },
     ],
   },
   {
     heading: "Policies & Safety",
     links: [
-      { href: "/legal/account-access", label: "Account & Access" },
-      { href: "/legal/security", label: "Information Security" },
-      { href: "/legal/data-retention", label: "Data Retention" },
-      { href: "/legal/minor-protection", label: "Child Protection" },
+      { href: `${SITE_URL}/legal/account-access`, label: "Account & Access" },
+      { href: `${SITE_URL}/legal/security`, label: "Information Security" },
+      { href: `${SITE_URL}/legal/data-retention`, label: "Data Retention" },
+      { href: `${SITE_URL}/legal/minor-protection`, label: "Child Protection" },
     ],
   },
   {
     heading: "Support",
     links: [
-      { href: "/contact", label: "Contact Us" },
-      { href: "/legal/sla", label: "Availability SLA" },
+      { href: `${SITE_URL}/contact`, label: "Contact Us" },
+      { href: `${SITE_URL}/legal/sla`, label: "Availability SLA" },
       { href: "/request-membership", label: "Membership Enquiry" },
-      { href: "/legal", label: "Legal Center" },
+      { href: `${SITE_URL}/legal`, label: "Legal Center" },
     ],
   },
 ];

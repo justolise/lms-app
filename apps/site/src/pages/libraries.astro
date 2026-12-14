@@ -27,28 +27,44 @@ try {
 ---
 
 <BaseLayout title="Libraries Directory — ComPlace">
-  <section class="container" style="padding: 3rem 1.25rem;">
-    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Participating Libraries</h1>
-    <p style="color: #52636b; margin-bottom: 2rem;">
-      Discover schools and community libraries powered by ComPlace.
-    </p>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-10">
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-2">
+        Participating Libraries
+      </h1>
+      <p class="text-base text-muted-foreground">
+        Discover schools and community libraries powered by ComPlace.
+      </p>
+    </div>
 
     {libraries.length === 0 ? (
-      <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.5rem;">
-        <p style="margin: 0; color: #52636b;">
-          Visit <a href={`${appUrl}/browse`} style="color: #173f35; font-weight: 600;">the live library directory</a> to browse participating libraries.
+      <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
+        <p class="text-sm text-muted-foreground">
+          Visit{" "}
+          <a href={`${appUrl}/browse`} class="font-semibold text-primary hover:underline">
+            the live library directory
+          </a>{" "}
+          to browse participating libraries.
         </p>
       </div>
     ) : (
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {libraries.map((lib) => (
           <a
             href={`${appUrl}/libraries/${lib.slug}`}
-            style="display: block; text-decoration: none; background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;"
+            class="group block rounded-xl border border-border bg-surface p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
           >
-            <h3 style="font-size: 1.1rem; margin-bottom: 0.35rem;">{lib.name}</h3>
-            {lib.address && <p style="font-size: 0.82rem; color: #52636b; margin: 0 0 0.5rem;">{lib.address}</p>}
-            {lib.description && <p style="font-size: 0.88rem; color: #293b43; margin: 0;">{lib.description}</p>}
+            <h3 class="font-serif text-lg font-bold text-forest-800 group-hover:text-primary mb-1.5">
+              {lib.name}
+            </h3>
+            {lib.address && (
+              <p class="text-xs text-muted-foreground mb-2">{lib.address}</p>
+            )}
+            {lib.description && (
+              <p class="text-sm text-foreground/85 leading-relaxed line-clamp-3">
+                {lib.description}
+              </p>
+            )}
           </a>
         ))}
       </div>

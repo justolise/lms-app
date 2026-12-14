@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+:root {
+  /* ── Approved ComPlace Brand Palette (aligned with apps/web) ───── */
+  --brand-green: #173f35;
+  --brand-gold: #e9c982;
+  --brand-ivory: #f7f4ec;
+  --brand-slate: #293b43;
+
+  /* Deep Green Scale (anchored on #173F35) */
+  --forest-950: #0c231d;
+  --forest-900: #112f27;
+  --forest-800: #173f35;
+  --forest-700: #1f5346;
+  --forest-600: #2b6b5b;
+  --forest-500: #3d8572;
+  --forest-100: #dce8e2;
+  --forest-50: #eef4f0;
+
+  /* Warm Gold Scale (anchored on #E9C982) */
+  --gold-600: #b88f3d;
+  --gold-500: #d4ad5b;
+  --gold-400: #e9c982;
+  --gold-200: #f3e2b8;
+  --gold-100: #faf2dc;
+
+  /* Light Surface Palette (anchored on Warm Ivory #F7F4EC & Slate #293B43) */
+  --background: #f7f4ec;
+  --foreground: #293b43;
+  --surface: #ffffff;
+  --surface-muted: #f0ebe0;
+  --surface-hover: #ebe5d8;
+  --border: #dfd8c8;
+
+  /* Semantic Brand & Action Tokens */
+  --primary: #173f35;
+  --primary-hover: #112f27;
+  --primary-foreground: #ffffff;
+
+  --accent: #e9c982;
+  --accent-hover: #d4ad5b;
+  --accent-foreground: #173f35;
+
+  --secondary: #293b43;
+  --secondary-hover: #1e2c32;
+  --secondary-foreground: #ffffff;
+
+  --muted: #efeae0;
+  --muted-foreground: #52636b;
+
+  /* Layout, Radius & Shadow Tokens */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-subtle: 0 1px 2px 0 rgb(23 63 53 / 0.05);
+  --shadow-elevated: 0 8px 24px -4px rgb(23 63 53 / 0.1);
+}
+
+@theme inline {
+  --color-brand-green: var(--brand-green);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-ivory: var(--brand-ivory);
+  --color-brand-slate: var(--brand-slate);
+
+  --color-forest-950: var(--forest-950);
+  --color-forest-900: var(--forest-900);
+  --color-forest-800: var(--forest-800);
+  --color-forest-700: var(--forest-700);
+  --color-forest-600: var(--forest-600);
+  --color-forest-500: var(--forest-500);
+  --color-forest-100: var(--forest-100);
+  --color-forest-50: var(--forest-50);
+
+  --color-gold-600: var(--gold-600);
+  --color-gold-500: var(--gold-500);
+  --color-gold-400: var(--gold-400);
+  --color-gold-200: var(--gold-200);
+  --color-gold-100: var(--gold-100);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-serif);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

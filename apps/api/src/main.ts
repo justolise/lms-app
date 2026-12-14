@@ -97,13 +97,30 @@ async function bootstrap() {
       ? Array.from(configuredOrigins)
       : ['http://localhost:3001', 'http://127.0.0.1:3001'];
 
+  const allowedOriginPatterns: RegExp[] = [];
+  const exactAllowedOrigins: string[] = [];
+
+  for (const entry of allowedOrigins) {
+    if (entry.includes('*')) {
+      const escaped = entry
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\\\*/g, '[a-z0-9-]+');
+      allowedOriginPatterns.push(new RegExp(`^${escaped}$`, 'i'));
+    } else {
+      exactAllowedOrigins.push(entry);
+    }
+  }
+
   app.enableCors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
       if (!origin) {
         return callback(null, true);
       }
-      if (allowedOrigins.includes(origin)) {
+      if (
+        exactAllowedOrigins.includes(origin) ||
+        allowedOriginPatterns.some((pattern) => pattern.test(origin))
+      ) {
         return callback(null, true);
       }
       return callback(
@@ -118,13 +135,13 @@ async function bootstrap() {
   });
 
   // Global validation pipe
-  app.useGlobalPipes(
+  app.useGlobalPipes
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
     }),
-  );
+
 
   // Global exception filter for secure error handling and logging
   app.useGlobalFilters(new HttpExceptionFilter());

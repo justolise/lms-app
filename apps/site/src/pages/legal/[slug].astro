@@ -1,0 +1,179 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  const policyDocs = [
+    {
+      slug: "terms-of-service",
+      code: "PLAT-POL-01",
+      title: "Terms of Service",
+      summary: "SaaS agreement, tenant obligations, liability & Kenyan jurisdiction.",
+      sections: [
+        {
+          heading: "1. Platform Service & Multi-Tenant Architecture",
+          body: "ComPlace delivers a cloud-hosted, multi-tenant Library Management System. Each subscribing library tenant is provisioned an isolated logical workspace backed by PostgreSQL Row-Level Security (RLS).",
+        },
+        {
+          heading: "2. Institutional Subscriptions & Responsibilities",
+          body: "Subscribing institutions are responsible for the accuracy of their catalog, patron records, and authorized staff access within their workspace.",
+        },
+        {
+          heading: "3. Governing Law",
+          body: "These Terms are governed by the laws of the Republic of Kenya.",
+        },
+      ],
+    },
+    {
+      slug: "privacy-policy",
+      code: "PLAT-POL-02",
+      title: "Privacy Policy (KDPA 2019)",
+      summary: "KDPA 2019 compliance, data controller vs processor, and patron rights.",
+      sections: [
+        {
+          heading: "1. Data Controller & Processor Roles",
+          body: "Each participating library acts as the Data Controller for its patron and staff records. ComPlace operates as the Data Processor providing secure hosting, circulation workflows, and notifications.",
+        },
+        {
+          heading: "2. Purpose Limitation",
+          body: "Personal data is processed strictly for library membership administration, circulation, holds, fine accounting, and operational notifications.",
+        },
+      ],
+    },
+    {
+      slug: "acceptable-use",
+      code: "PLAT-POL-03",
+      title: "Acceptable Use Policy",
+      summary: "System boundaries, permitted conduct & prohibited misuse.",
+      sections: [
+        {
+          heading: "1. Permitted Use",
+          body: "ComPlace may be used solely for legitimate library operations, catalog discovery, member management, and authorized educational workflows.",
+        },
+        {
+          heading: "2. Prohibited Conduct",
+          body: "Unauthorized scraping, attempting cross-tenant access, credential sharing, or automated abuse of authentication or notification endpoints is strictly prohibited.",
+        },
+      ],
+    },
+    {
+      slug: "cookies",
+      code: "PLAT-POL-04",
+      title: "Cookie & Local Storage Policy",
+      summary: "Strictly necessary session cookies & zero cross-site trackers.",
+      sections: [
+        {
+          heading: "1. Strictly Necessary Cookies",
+          body: "ComPlace uses HttpOnly, SameSite session and CSRF protection cookies solely to authenticate users and secure workspace sessions.",
+        },
+        {
+          heading: "2. No Advertising Trackers",
+          body: "We do not deploy third-party advertising networks or cross-site behavioral tracking cookies.",
+        },
+      ],
+    },
+    {
+      slug: "account-access",
+      code: "PLAT-POL-05",
+      title: "Account and Access Policy",
+      summary: "Role hierarchy, credential standards, timeouts & mandatory MFA.",
+      sections: [
+        {
+          heading: "1. Role-Based Access Control",
+          body: "Access is enforced server-side across Super Admin, Tenant Admin, Librarian, Teacher, Member, and Parent/Guardian roles.",
+        },
+        {
+          heading: "2. Invitation & MFA Standards",
+          body: "Staff and patron accounts are provisioned via single-use time-limited invitation links. Platform Super Admins are required to use MFA.",
+        },
+      ],
+    },
+    {
+      slug: "security",
+      code: "PLAT-POL-06",
+      title: "Information Security Policy",
+      summary: "Argon2id, AES-256-GCM, PostgreSQL RLS & audit trails.",
+      sections: [
+        {
+          heading: "1. Cryptography & Isolation",
+          body: "Passwords are hashed with Argon2id, sensitive identifiers are encrypted with AES-256-GCM, and tenant data is isolated using PostgreSQL Row-Level Security.",
+        },
+        {
+          heading: "2. Audit Logging",
+          body: "Administrative, circulation, financial, and security-sensitive operations are recorded in tamper-evident audit logs.",
+        },
+      ],
+    },
+    {
+      slug: "data-retention",
+      code: "PLAT-POL-07",
+      title: "Data Retention & Deletion Policy",
+      summary: "Audit schedules, patron anonymization & tenant de-provisioning.",
+      sections: [
+        {
+          heading: "1. Retention Principles",
+          body: "In accordance with Section 39 of the Kenya Data Protection Act, personal data is retained only as long as necessary for library operations and statutory accounting.",
+        },
+      ],
+    },
+    {
+      slug: "minor-protection",
+      code: "PLAT-POL-08",
+      title: "Child & Minor Data Protection",
+      summary: "KDPA Section 33 compliance & strict non-commercial processing.",
+      sections: [
+        {
+          heading: "1. Guardian Consent & Scoped Access",
+          body: "Minor registrations require verified parent/guardian consent records. Borrowing history is scoped strictly to authorized library staff and verified guardians.",
+        },
+      ],
+    },
+    {
+      slug: "sla",
+      code: "PLAT-POL-09",
+      title: "Availability & Support SLA",
+      summary: "99.5% uptime target, maintenance windows & incident response.",
+      sections: [
+        {
+          heading: "1. Service Availability",
+          body: "ComPlace targets 99.5% monthly availability for core library circulation and catalog services, with scheduled maintenance communicated in advance.",
+        },
+      ],
+    },
+  ];
+
+  return policyDocs.map((doc) => ({
+    params: { slug: doc.slug },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+---
+
+<BaseLayout title={`${doc.title} — ComPlace`} description={doc.summary}>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
+    <div>
+      <a href="/legal" class="text-xs font-semibold text-primary hover:underline">
+        &larr; Back to Legal Center
+      </a>
+      <div class="mt-4 flex items-center gap-2">
+        <span class="rounded-md bg-forest-50 px-2.5 py-0.5 text-[11px] font-mono font-bold text-primary">
+          {doc.code}
+        </span>
+      </div>
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-foreground mt-2">
+        {doc.title}
+      </h1>
+      <p class="mt-2 text-sm text-muted-foreground">{doc.summary}</p>
+    </div>
+
+    <div class="rounded-xl border border-border bg-surface p-6 sm:p-8 shadow-xs space-y-6">
+      {doc.sections.map((sec) => (
+        <section class="space-y-2">
+          <h2 class="font-serif text-lg font-bold text-forest-800">{sec.heading}</h2>
+          <p class="text-sm text-foreground/90 leading-relaxed">{sec.body}</p>
+        </section>
+      ))}
+    </div>
+  </article>
+</BaseLayout>

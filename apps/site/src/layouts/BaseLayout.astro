@@ -1,4 +1,6 @@
----
+ir are n---
+import "../styles/global.css";
+
 interface Props {
   title?: string;
   description?: string;
@@ -10,6 +12,55 @@ const {
 } = Astro.props;
 
 const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.complace.co.ke";
+const currentYear = new Date().getFullYear();
+
+const navLinks = [
+  { href: "/libraries", label: "Libraries" },
+  { href: `${appUrl}/browse`, label: "Catalogue" },
+  { href: "/about", label: "About" },
+  { href: "/features", label: "Features" },
+  { href: "/for-schools-libraries", label: "For Schools & Libraries" },
+  { href: "/contact", label: "Contact" },
+];
+
+const footerColumns = [
+  {
+    heading: "Platform",
+    links: [
+      { href: "/about", label: "About ComPlace" },
+      { href: "/features", label: "Features" },
+      { href: "/for-schools-libraries", label: "For Schools & Libraries" },
+      { href: `${appUrl}/browse`, label: "Browse Catalogue" },
+    ],
+  },
+  {
+    heading: "Legal & Privacy",
+    links: [
+      { href: "/legal/terms-of-service", label: "Terms of Service" },
+      { href: "/legal/privacy-policy", label: "Privacy Policy (KDPA)" },
+      { href: "/legal/acceptable-use", label: "Acceptable Use" },
+      { href: "/legal/cookies", label: "Cookie Policy" },
+    ],
+  },
+  {
+    heading: "Policies & Safety",
+    links: [
+      { href: "/legal/account-access", label: "Account & Access" },
+      { href: "/legal/security", label: "Information Security" },
+      { href: "/legal/data-retention", label: "Data Retention" },
+      { href: "/legal/minor-protection", label: "Child Protection" },
+    ],
+  },
+  {
+    heading: "Support",
+    links: [
+      { href: "/contact", label: "Contact Us" },
+      { href: "/legal/sla", label: "Availability SLA" },
+      { href: `${appUrl}/request-membership`, label: "Membership Enquiry" },
+      { href: "/legal", label: "Legal Center" },
+    ],
+  },
+];
 ---
 
 <!doctype html>
@@ -19,146 +70,111 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.complace.co.ke";
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/brand/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" href="/brand/favicon/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <style>
-      :root {
-        --brand-green: #173f35;
-        --brand-gold: #e9c982;
-        --brand-ivory: #f7f4ec;
-        --brand-slate: #293b43;
-        --surface: #ffffff;
-        --border: #e2ddd0;
-        --muted: #52636b;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: "Manrope", system-ui, -apple-system, sans-serif;
-        background-color: var(--brand-ivory);
-        color: var(--brand-slate);
-        line-height: 1.6;
-      }
-      h1, h2, h3 {
-        font-family: "Lora", Georgia, serif;
-        color: var(--brand-green);
-        margin-top: 0;
-      }
-      a { color: inherit; }
-      .container {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 0 1.25rem;
-      }
-      header {
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-        position: sticky;
-        top: 0;
-        z-index: 20;
-      }
-      .nav-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 4rem;
-        gap: 1rem;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        text-decoration: none;
-        font-family: "Lora", serif;
-        font-weight: 700;
-        font-size: 1.2rem;
-        color: var(--brand-green);
-      }
-      .nav-links {
-        display: flex;
-        align-items: center;
-        gap: 1.25rem;
-        font-size: 0.92rem;
-        font-weight: 500;
-      }
-      .nav-links a { text-decoration: none; }
-      .nav-links a:hover { color: var(--brand-green); }
-      .btn-primary {
-        display: inline-block;
-        background: var(--brand-green);
-        color: #ffffff;
-        padding: 0.6rem 1.15rem;
-        border-radius: 0.5rem;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 0.9rem;
-      }
-      .btn-outline {
-        display: inline-block;
-        border: 1px solid var(--brand-green);
-        color: var(--brand-green);
-        padding: 0.6rem 1.15rem;
-        border-radius: 0.5rem;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 0.9rem;
-      }
-      footer {
-        background: var(--brand-green);
-        color: #ffffff;
-        padding: 2.5rem 0;
-        margin-top: 4rem;
-      }
-      .footer-grid {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 1.5rem;
-        align-items: center;
-      }
-      .tagline {
-        color: var(--brand-gold);
-        font-size: 0.85rem;
-        font-weight: 600;
-      }
-      @media (max-width: 640px) {
-        .nav-links .hide-sm { display: none; }
-      }
-    </style>
   </head>
-  <body>
-    <header>
-      <div class="container nav-inner">
-        <a href="/" class="brand">
-          <img src="/comonplace-mark.png" alt="ComPlace" width="32" height="32" />
-          <span>ComPlace</span>
-        </a>
-        <nav class="nav-links">
-          <a href="/features" class="hide-sm">Features</a>
-          <a href="/libraries">Libraries</a>
-          <a href="/contact" class="hide-sm">Contact</a>
-          <a href={`${appUrl}/login`} class="btn-primary">Sign In</a>
-        </nav>
+  <body class="flex min-h-screen flex-col bg-background text-foreground antialiased">
+    <!-- Topbar (matches apps/web PublicShell) -->
+    <header class="sticky top-0 z-30 w-full border-b border-border bg-surface/90 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-6">
+          <a href="/" class="flex items-center gap-2 shrink-0">
+            <img src="/brand/comonplace-mark.png" alt="ComPlace" width="28" height="28" class="h-7 w-7 rounded" />
+            <span class="font-serif text-base font-bold tracking-tight text-foreground">
+              ComPlace
+            </span>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-5 text-sm font-medium" aria-label="Main navigation">
+            {navLinks.map((link) => (
+              <a
+                href={link.href}
+                class="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <a
+            href={`${appUrl}/request-membership`}
+            class="hidden sm:inline-flex items-center justify-center rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+          >
+            Join a Library
+          </a>
+          <a
+            href={`${appUrl}/login`}
+            class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
+          >
+            Sign In
+          </a>
+        </div>
       </div>
+
+      <!-- Mobile quick nav -->
+      <nav
+        class="flex lg:hidden items-center gap-4 overflow-x-auto border-t border-border/70 px-4 py-2 text-xs font-medium text-muted-foreground"
+        aria-label="Mobile navigation"
+      >
+        {navLinks.map((link) => (
+          <a href={link.href} class="shrink-0 hover:text-foreground transition-colors">
+            {link.label}
+          </a>
+        ))}
+      </nav>
     </header>
 
-    <main>
+    <!-- Page Content -->
+    <main class="flex-1">
       <slot />
     </main>
 
-    <footer>
-      <div class="container footer-grid">
-        <div>
-          <strong style="font-family: 'Lora', serif; font-size: 1.1rem;">ComPlace</strong>
-          <div class="tagline">Knowledge. Community. Opportunity.</div>
+    <!-- Footer (matches apps/web PublicShell 5-column layout) -->
+    <footer class="border-t border-forest-900 bg-forest-800 text-white">
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+          <div class="col-span-2 sm:col-span-3 lg:col-span-1">
+            <a href="/" class="inline-flex items-center gap-2 mb-4">
+              <img src="/brand/comonplace-mark.png" alt="ComPlace" width="24" height="24" class="h-6 w-6 rounded bg-white p-0.5" />
+              <span class="font-serif text-base font-bold text-white">ComPlace</span>
+            </a>
+            <p class="text-xs text-gold-200 font-medium mb-1.5">
+              Knowledge. Community. Opportunity.
+            </p>
+            <p class="text-xs text-white/75 leading-relaxed max-w-52">
+              A shared digital home for schools, educational institutions, and community libraries.
+            </p>
+          </div>
+
+          {footerColumns.map((col) => (
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-3">
+                {col.heading}
+              </h3>
+              <ul class="space-y-2 text-xs text-white/80">
+                {col.links.map((link) => (
+                  <li>
+                    <a href={link.href} class="hover:text-white transition-colors">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <div style="font-size: 0.85rem; opacity: 0.85;">
-          Serving schools &amp; community libraries across Kenya &amp; East Africa.
+
+        <div class="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/70">
+          <p>&copy; {currentYear} ComPlace. Built for libraries across Kenya and East Africa.</p>
+          <p>complace.co.ke</p>
         </div>
       </div>
     </footer>

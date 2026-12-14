@@ -1,29 +1,53 @@
----
+ noticed---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="Features — ComPlace">
-  <section class="container" style="padding: 3rem 1.25rem;">
-    <h1 style="font-size: 2rem; margin-bottom: 0.75rem;">Platform Features</h1>
-    <p style="color: #52636b; max-width: 680px; margin-bottom: 2rem;">
-      Designed for reliability, strong tenant isolation, and fast daily workflows on mobile and desktop.
-    </p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
-      <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
-        <h3 style="font-size: 1.05rem;">Multi-Tenant Isolation</h3>
-        <p style="font-size: 0.9rem; color: #52636b;">Dedicated library workspaces with PostgreSQL Row-Level Security and custom subdomains.</p>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-10">
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-3">
+        Platform Features
+      </h1>
+      <p class="text-base text-muted-foreground leading-relaxed">
+        Designed for reliability, strong tenant isolation, and fast daily workflows on mobile and desktop.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
+      <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
+        <h3 class="font-serif text-lg font-bold text-forest-800 mb-2">
+          Multi-Tenant Isolation
+        </h3>
+        <p class="text-sm text-muted-foreground leading-relaxed">
+          Dedicated library workspaces with PostgreSQL Row-Level Security and custom subdomains.
+        </p>
       </div>
-      <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
-        <h3 style="font-size: 1.05rem;">Invite-Only Onboarding</h3>
-        <p style="font-size: 0.9rem; color: #52636b;">Single-use email invitation links for Tenant Admins, Librarians, Teachers, and Patrons.</p>
+
+      <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
+        <h3 class="font-serif text-lg font-bold text-forest-800 mb-2">
+          Invite-Only Onboarding
+        </h3>
+        <p class="text-sm text-muted-foreground leading-relaxed">
+          Single-use email invitation links for Tenant Admins, Librarians, Teachers, and Patrons.
+        </p>
       </div>
-      <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
-        <h3 style="font-size: 1.05rem;">Guardian Portal</h3>
-        <p style="font-size: 0.9rem; color: #52636b;">Verified parent/guardian consent records and scoped access to minor borrowing records.</p>
+
+      <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
+        <h3 class="font-serif text-lg font-bold text-forest-800 mb-2">
+          Guardian Portal
+        </h3>
+        <p class="text-sm text-muted-foreground leading-relaxed">
+          Verified parent/guardian consent records and scoped access to minor borrowing records.
+        </p>
       </div>
-      <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
-        <h3 style="font-size: 1.05rem;">M-Pesa &amp; Manual Payments</h3>
-        <p style="font-size: 0.9rem; color: #52636b;">Record cash/bank payments or accept M-Pesa STK Push with idempotent reconciliation.</p>
+
+      <div class="rounded-xl border border-border bg-surface p-6 shadow-xs">
+        <h3 class="font-serif text-lg font-bold text-forest-800 mb-2">
+          M-Pesa &amp; Manual Payments
+        </h3>
+        <p class="text-sm text-muted-foreground leading-relaxed">
+          Record cash/bank payments or accept M-Pesa STK Push with idempotent reconciliation.
+        </p>
       </div>
     </div>
   </section>

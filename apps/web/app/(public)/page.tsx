@@ -362,9 +362,11 @@ export default function PublicHomePage() {
             <Link href="/request-membership">
               <Button variant="primary">Request Membership</Button>
             </Link>
-            <Link href="/for-schools-libraries">
+            <a
+              href={`${process.env.NEXT_PUBLIC_SITE_URL || "https://complace.co.ke"}/for-schools-libraries`}
+            >
               <Button variant="outline">For Schools &amp; Libraries</Button>
-            </Link>
+            </a>
           </div>
         </div>
       </section>

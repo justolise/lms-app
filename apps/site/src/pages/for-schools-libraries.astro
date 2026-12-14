@@ -1,0 +1,95 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const audience = [
+  {
+    title: "School libraries",
+    body: "Manage student, teacher and staff borrowing. Enforce different loan limits per member type. Send SMS and email reminders when textbooks are overdue.",
+    highlights: [
+      "Per-member-type loan rules",
+      "Overdue alerts",
+      "Student & teacher roles",
+      "Barcode scanning on phones",
+    ],
+  },
+  {
+    title: "Public & community libraries",
+    body: "Support a diverse patron base with multiple membership categories. Run holds queues fairly. Accept fine payments and issue receipts.",
+    highlights: [
+      "FIFO hold queues",
+      "Fine ledger & receipts",
+      "Full borrowing history",
+      "Multi-copy inventory",
+    ],
+  },
+  {
+    title: "Institution & research libraries",
+    body: "Built for libraries that need reliable audit trails, fine-grained access control and structured reporting. KDPA 2019 compliant and tenant-isolated.",
+    highlights: [
+      "Full audit logs",
+      "Role-based access control",
+      "KDPA 2019 compliant",
+      "Structured reporting",
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="For Schools & Libraries — ComPlace"
+  description="ComPlace is built for school libraries, public libraries and community reading centres in Kenya and East Africa."
+>
+  <!-- Hero -->
+  <section class="bg-forest-800 py-20 px-4 text-white">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-block rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold-400 mb-6">
+        Built For You
+      </span>
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight mb-6 text-white">
+        The library system East Africa&apos;s
+        <br class="hidden sm:block" /> institutions deserve.
+      </h1>
+      <p class="text-base sm:text-lg text-white/75 max-w-2xl mx-auto">
+        Professional, affordable library management designed for schools, public libraries and
+        community reading centres — from Nairobi to Kisumu and beyond.
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+        <a
+          href="/contact"
+          class="rounded-xl bg-gold-400 hover:bg-gold-500 px-6 py-3 text-sm font-semibold text-forest-900 shadow-xs transition-colors"
+        >
+          Talk to Us
+        </a>
+        <a
+          href="/features"
+          class="rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+        >
+          See All Features
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Audience -->
+  <section class="py-16 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-5xl space-y-8">
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-foreground text-center mb-10">
+        Who uses ComPlace?
+      </h2>
+      {audience.map((item) => (
+        <div class="rounded-xl border border-border bg-surface p-6 sm:p-8 shadow-xs">
+          <h3 class="font-serif text-xl font-bold text-forest-800 mb-2">{item.title}</h3>
+          <p class="text-sm sm:text-base text-muted-foreground leading-relaxed mb-4">{item.body}</p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-foreground">
+            {item.highlights.map((h) => (
+              <li class="flex items-center gap-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
