@@ -22,7 +22,7 @@ A schema foundation, dependency, scaffold or historical test run does not by its
 | Exact-host public resolution | doing | Existing registry lookup requires exact hostname, ACTIVE domain and ACTIVE tenant; no slug fallback. |
 | Tenant hostname routing | doing | Web proxy resolves the exact incoming hostname and rewrites to the tenant's canonical slug. |
 | Host-bound authentication | doing | Login resolves the trusted request hostname and matches memberships by tenant ID, not by hostname label. |
-| Regression tests and CI verification | todo | Added focused service/controller tests; run full API/web suites and CI before merge. |
+| Regression tests and CI verification | doing | Added alias registration, unregistered-host, cross-tenant login, spoofed-slug, and canonical-route coverage; CI is running against the latest branch commit. |
 | Production DNS and domain registration | todo | Manual operational step after merge/deployment; no production records or DNS changed in this branch. |
 
 ## Phase 0 — Foundations
