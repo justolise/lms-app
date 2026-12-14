@@ -4,6 +4,7 @@ packages:
 allowBuilds:
   argon2: true
   esbuild: true
+  sharp: true
 overrides:
   esbuild: ">=0.25.0"
   cross-spawn@7: "7.1.1"

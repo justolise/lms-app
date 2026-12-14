@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.complace.co.ke";
+---
+
+<BaseLayout>
+  <section style="padding: 3.5rem 0;">
+    <div
+      class="container"
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.5rem; align-items: center;"
+    >
+      <div>
+        <span
+          style="display: inline-block; background: #e9c982; color: #173f35; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 1rem;"
+        >
+          Knowledge. Community. Opportunity.
+        </span>
+        <h1 style="font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.18; margin-bottom: 1rem;">
+          A place for knowledge. A place for everyone.
+        </h1>
+        <p style="font-size: 1.05rem; color: #52636b; margin-bottom: 1.75rem;">
+          ComPlace brings libraries, readers, and communities together through a simple,
+          welcoming digital library platform built for schools and community libraries in East Africa.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="/libraries" class="btn-primary">Explore Libraries</a>
+          <a href={`${appUrl}/login`} class="btn-outline">Library Sign In</a>
+        </div>
+      </div>
+
+      <div>
+        <img
+          src="/comonplace-library-hero.webp"
+          alt="Warm sunlit library interior with wooden bookshelves and reading tables"
+          width="836"
+          height="470"
+          style="width: 100%; height: auto; border-radius: 1rem; border: 1px solid #e2ddd0;"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: 2rem 0 1rem;">
+    <div class="container">
+      <h2 style="font-size: 1.6rem; margin-bottom: 1.25rem;">Built for real library operations</h2>
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;"
+      >
+        <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Catalogue &amp; Copies</h3>
+          <p style="font-size: 0.92rem; color: #52636b; margin: 0;">
+            Track titles, ISBN metadata, barcodes, physical copy condition, and per-title replacement values.
+          </p>
+        </div>
+        <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Reliable Circulation</h3>
+          <p style="font-size: 0.92rem; color: #52636b; margin: 0;">
+            Atomic checkouts, returns, renewals, reservation queues, and role-based policies for students and teachers.
+          </p>
+        </div>
+        <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Fines, M-Pesa &amp; Alerts</h3>
+          <p style="font-size: 0.92rem; color: #52636b; margin: 0;">
+            Immutable fine ledgers, manual and M-Pesa STK payments, and email-first patron notifications.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

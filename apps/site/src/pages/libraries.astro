@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface PublicLibrary {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  address?: string | null;
+}
+
+const apiUrl = import.meta.env.PUBLIC_API_URL || "https://api.complace.co.ke";
+const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.complace.co.ke";
+
+let libraries: PublicLibrary[] = [];
+try {
+  const res = await fetch(`${apiUrl}/api/v1/public/libraries`, {
+    signal: AbortSignal.timeout(4000),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    libraries = Array.isArray(data) ? data : data?.libraries || [];
+  }
+} catch {
+  libraries = [];
+}
+---
+
+<BaseLayout title="Libraries Directory — ComPlace">
+  <section class="container" style="padding: 3rem 1.25rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Participating Libraries</h1>
+    <p style="color: #52636b; margin-bottom: 2rem;">
+      Discover schools and community libraries powered by ComPlace.
+    </p>
+
+    {libraries.length === 0 ? (
+      <div style="background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.5rem;">
+        <p style="margin: 0; color: #52636b;">
+          Visit <a href={`${appUrl}/browse`} style="color: #173f35; font-weight: 600;">the live library directory</a> to browse participating libraries.
+        </p>
+      </div>
+    ) : (
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+        {libraries.map((lib) => (
+          <a
+            href={`${appUrl}/libraries/${lib.slug}`}
+            style="display: block; text-decoration: none; background: #fff; border: 1px solid #e2ddd0; border-radius: 0.75rem; padding: 1.25rem;"
+          >
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.35rem;">{lib.name}</h3>
+            {lib.address && <p style="font-size: 0.82rem; color: #52636b; margin: 0 0 0.5rem;">{lib.address}</p>}
+            {lib.description && <p style="font-size: 0.88rem; color: #293b43; margin: 0;">{lib.description}</p>}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>
