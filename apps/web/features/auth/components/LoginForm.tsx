@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useAuth } from "@/lib/auth/auth-context";
-import { resolveTenantSlugFromHost } from "@/lib/tenant-routing";
 import { authService } from "../services/auth.service";
 import type { IdentifierType, LibraryMembership } from "../types/auth.types";
 
@@ -25,16 +24,9 @@ export function LoginForm({
   const messageParam = searchParams.get("message");
   const { isAuthenticated, isLoading, refreshProfile } = useAuth();
 
-  const resolvedTenantSlug =
-    propTenantSlug ||
-    params?.slug ||
-    (typeof window !== "undefined"
-      ? resolveTenantSlugFromHost(
-          window.location.hostname,
-          process.env.NEXT_PUBLIC_ROOT_DOMAIN || "",
-        )
-      : null) ||
-    undefined;
+  // Tenant aliases are resolved server-side and rewritten to the canonical
+  // /libraries/:slug route. Never treat the hostname label as the tenant slug.
+  const resolvedTenantSlug = propTenantSlug || params?.slug || undefined;
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
