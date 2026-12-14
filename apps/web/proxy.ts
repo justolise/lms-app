@@ -29,7 +29,7 @@ async function resolveTenantByHostname(
 ): Promise<TenantResolution> {
   const apiUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "")
     .trim()
-    .replace(/\\/+$/, "");
+    .replace(/\/+$/, "");
 
   // Fail closed: never serve a tenant workspace if authoritative API URL is missing.
   if (!apiUrl) return { status: "unavailable" };
@@ -91,7 +91,7 @@ export async function proxy(request: NextRequest) {
   )
     .trim()
     .toLowerCase()
-    .replace(/^\\.+|\\.+$/g, "");
+    .replace(/^\.+|\.+$/g, "");
 
   const rawHost = request.headers.get("host");
   const isTenantHost = isTenantHostnameCandidate(rawHost, rootDomain);
