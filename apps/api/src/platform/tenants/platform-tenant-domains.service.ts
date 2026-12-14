@@ -4,9 +4,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import { DatabaseService } from '../../database/database.service.js';
 import { libraryDomains, platformAuditLogs, tenants } from '../../database/schema.js';
+
+const RESERVED_HOST_LABELS = new Set([
+  'app', 'www', 'api', 'admin', 'platform', 'auth', 'public', 'system',
+  'libraries', 'browse', 'login', 'legal', 'support', 'dashboard', 'settings',
+  'users', 'circulation', 'catalogue', 'holds', 'fines', 'members',
+]);
 
 @Injectable()
 export class PlatformTenantDomainsService {
@@ -19,7 +25,9 @@ export class PlatformTenantDomainsService {
       ''
     )
       .trim()
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/^\.+|\.+$/g, '');
+
     if (!suffix) {
       throw new BadRequestException(
         'TENANT_ROOT_DOMAIN must be configured before registering library subdomains',
@@ -29,43 +37,70 @@ export class PlatformTenantDomainsService {
   }
 
   private hostnameForSlug(slug: string): string {
-    const domainSuffix = this.getDomainSuffix();
-    const cleanSlug = slug.trim().toLowerCase();
-    const hostname = `${cleanSlug}.${domainSuffix}`;
+    return this.validateHostname(`${slug.trim().toLowerCase()}.${this.getDomainSuffix()}`);
+  }
+
+  private validateHostname(candidate: string): string {
+    const suffix = this.getDomainSuffix();
+    const hostname = candidate.trim().toLowerCase().replace(/\.$/, '');
+    const suffixWithDot = `.${suffix}`;
+
     if (
       hostname.length > 253 ||
-      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(cleanSlug)
+      !hostname.endsWith(suffixWithDot)
     ) {
-      throw new BadRequestException('The tenant slug cannot form a valid ComPlace subdomain');
+      throw new BadRequestException(
+        `Hostname must be a single-level subdomain of ${suffix}`,
+      );
     }
+
+    const label = hostname.slice(0, -suffixWithDot.length);
+    if (
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label) ||
+      RESERVED_HOST_LABELS.has(label)
+    ) {
+      throw new BadRequestException(
+        'Hostname contains an invalid or reserved subdomain label',
+      );
+    }
+
     return hostname;
   }
 
-  async register(tenantId: string, actorId: string) {
+  async register(tenantId: string, actorId: string, requestedHostname?: string) {
     try {
       return await this.database.db.transaction(async (tx) => {
         const [tenant] = await tx
-          .select({ id: tenants.id, slug: tenants.slug })
+          .select({ id: tenants.id, slug: tenants.slug, status: tenants.status })
           .from(tenants)
           .where(eq(tenants.id, tenantId))
           .limit(1);
 
         if (!tenant) throw new NotFoundException('Library tenant not found');
+        if (tenant.status !== 'ACTIVE') {
+          throw new BadRequestException('A hostname can only be registered for an active library');
+        }
 
-        const hostname = this.hostnameForSlug(tenant.slug);
+        const hostname = requestedHostname
+          ? this.validateHostname(requestedHostname)
+          : this.hostnameForSlug(tenant.slug);
+
         const [existing] = await tx
-          .select({ id: libraryDomains.id })
+          .select({ id: libraryDomains.id, tenantId: libraryDomains.tenantId })
           .from(libraryDomains)
           .where(
-            and(
+            or(
               eq(libraryDomains.tenantId, tenantId),
               eq(libraryDomains.hostname, hostname),
             ),
           )
           .limit(1);
 
+        if (existing?.tenantId === tenantId) {
+          throw new ConflictException('A hostname is already registered for this library');
+        }
         if (existing) {
-          throw new ConflictException('A subdomain is already registered for this library');
+          throw new ConflictException('This hostname is already registered');
         }
 
         const [domain] = await tx
@@ -90,7 +125,7 @@ export class PlatformTenantDomainsService {
         'code' in error &&
         error.code === '23505'
       ) {
-        throw new ConflictException('This subdomain is already registered');
+        throw new ConflictException('This hostname or library domain is already registered');
       }
       throw error;
     }
