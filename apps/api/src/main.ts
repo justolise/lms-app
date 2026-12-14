@@ -6,6 +6,12 @@ import helmet from 'helmet';
 import express from 'express';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import {
+  compileOriginAllowlist,
+  isCsrfOriginValid,
+  isOriginAllowed,
+  parseAllowedOrigins,
+} from './common/security/origin-policy.js';
 
 if (process.env.NODE_ENV !== 'production') {
   config({
@@ -73,43 +79,31 @@ async function bootstrap() {
     next();
   });
 
-  // CORS configuration dynamically resolved from environment (.env)
-  const configuredOrigins = new Set<string>();
+  // CORS and CSRF Origin policy dynamically resolved from environment (.env)
+  const allowedOrigins = parseAllowedOrigins(
+    process.env.CORS_ALLOWED_ORIGINS,
+    process.env.FRONTEND_URL,
+  );
+  const originAllowlist = compileOriginAllowlist(allowedOrigins);
 
-  if (process.env.CORS_ALLOWED_ORIGINS) {
-    for (const origin of process.env.CORS_ALLOWED_ORIGINS.split(',')) {
-      const trimmed = origin.trim();
-      if (trimmed) {
-        configuredOrigins.add(trimmed);
-      }
+  app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (
+      !isCsrfOriginValid(
+        req.method,
+        req.headers.cookie,
+        req.headers.origin,
+        req.headers.referer,
+        originAllowlist,
+      )
+    ) {
+      res.status(403).json({
+        statusCode: 403,
+        message: 'Cross-site request origin not permitted',
+      });
+      return;
     }
-  }
-
-  if (process.env.FRONTEND_URL) {
-    const trimmed = process.env.FRONTEND_URL.trim();
-    if (trimmed) {
-      configuredOrigins.add(trimmed);
-    }
-  }
-
-  const allowedOrigins =
-    configuredOrigins.size > 0
-      ? Array.from(configuredOrigins)
-      : ['http://localhost:3001', 'http://127.0.0.1:3001'];
-
-  const allowedOriginPatterns: RegExp[] = [];
-  const exactAllowedOrigins: string[] = [];
-
-  for (const entry of allowedOrigins) {
-    if (entry.includes('*')) {
-      const escaped = entry
-        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-        .replace(/\\\*/g, '[a-z0-9-]+');
-      allowedOriginPatterns.push(new RegExp(`^${escaped}$`, 'i'));
-    } else {
-      exactAllowedOrigins.push(entry);
-    }
-  }
+    next();
+  });
 
   app.enableCors({
     origin: (origin, callback) => {
@@ -117,10 +111,7 @@ async function bootstrap() {
       if (!origin) {
         return callback(null, true);
       }
-      if (
-        exactAllowedOrigins.includes(origin) ||
-        allowedOriginPatterns.some((pattern) => pattern.test(origin))
-      ) {
+      if (isOriginAllowed(origin, originAllowlist)) {
         return callback(null, true);
       }
       return callback(
