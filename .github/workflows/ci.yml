@@ -88,9 +88,7 @@ jobs:
 
       - name: Bootstrap database roles
         run: |
-          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 \\
-            -c "CREATE ROLE lms_app LOGIN PASSWORD 'ci_app_password';" \\
-            -c "CREATE ROLE lms_identity_owner NOLOGIN;"
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE lms_app LOGIN PASSWORD 'ci_app_password';" -c "CREATE ROLE lms_identity_owner NOLOGIN;"
 
       - name: Run Drizzle migrations
         run: |
