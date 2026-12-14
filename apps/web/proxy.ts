@@ -8,7 +8,8 @@ import {
 
 type TenantResolution =
   | { status: "active"; tenantSlug: string }
-  | { status: "not_found" | "unavailable" };
+  | { status: "not_found" }
+  | { status: "unavailable" };
 
 const RESERVED_SUBDOMAINS = new Set(["app", "www", "api"]);
 
