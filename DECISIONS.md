@@ -321,3 +321,10 @@ The following records describe completed foundation work, not completed function
 | D-06 | Payment integration: Support both manual payment recording by staff and M-Pesa integration (Phase 8). | Approved |
 | D-07 | Teacher role: Each library configures its own Teacher borrowing/loan policy. | Approved |
 | D-08 | Approve the 10,000-user workload model (20–50 libraries, 200–300 peak concurrent sessions, 30–50 req/s peak, server-side checkout p95 < 300ms / max < 1s) and paid production hosting upgrade plan (always-on API/worker, Neon Postgres, dedicated Redis, Vercel Pro). | Approved |
+
+## Database runtime-role permissions
+
+- The shared `lms_app` database role receives only the table operations required by the API.
+- Tenant-owned tables remain protected by PostgreSQL row-level security; table grants do not replace tenant context or RLS policies.
+- The core users, groups, member profiles, sessions, and OTP tables are granted CRUD access to `lms_app` because the API and database integration suite exercise those operations.
+- The global identity lookup table remains explicitly inaccessible to `lms_app`; it is accessed only through restricted `SECURITY DEFINER` functions owned by `lms_identity_owner`.
