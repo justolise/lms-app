@@ -28,11 +28,12 @@ async function setTenantContext(tenantId: string): Promise<void> {
 }
 
 async function createTenant(name: string): Promise<string> {
+  const suffix = randomUUID().slice(0, 8).toLowerCase();
   const result = await client!.query<{ id: string }>(
-    `INSERT INTO tenants (name, library_code)
-     VALUES ($1, $2)
+    `INSERT INTO tenants (name, library_code, slug)
+     VALUES ($1, $2, $3)
      RETURNING id`,
-    [name, `TEST-${randomUUID().slice(0, 8).toUpperCase()}`],
+    [name, `TEST-${suffix.toUpperCase()}`, `test-${suffix}`],
   );
 
   return result.rows[0].id;

@@ -56,6 +56,7 @@ export function resolveTenantRequest(
   rawHost: string | null | undefined,
   pathname: string,
   rootDomain = "",
+  canonicalTenantSlug?: string | null,
 ): TenantRouteResolution {
   if (
     pathname === "/favicon.ico" ||
@@ -65,8 +66,12 @@ export function resolveTenantRequest(
     return { tenantSlug: null, rewritePath: null, mismatch: false };
   }
 
-  const tenantSlug = resolveTenantSlugFromHost(rawHost, rootDomain);
-  if (!tenantSlug) {
+  const hostSlug = resolveTenantSlugFromHost(rawHost, rootDomain);
+  const tenantSlug = canonicalTenantSlug ?? hostSlug;
+  if (
+    !tenantSlug ||
+    !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(tenantSlug)
+  ) {
     return { tenantSlug: null, rewritePath: null, mismatch: false };
   }
 

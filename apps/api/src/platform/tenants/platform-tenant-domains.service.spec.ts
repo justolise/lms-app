@@ -46,7 +46,7 @@ describe('PlatformTenantDomainsService', () => {
   });
 
   it('registers a slug-derived hostname as PENDING_DNS and writes its audit in one transaction', async () => {
-    const tenant = { id: 'tenant-1', slug: 'greenfield' };
+    const tenant = { id: 'tenant-1', slug: 'greenfield', status: 'ACTIVE' };
     const domain = {
       id: 'domain-1',
       tenantId: tenant.id,
@@ -73,7 +73,7 @@ describe('PlatformTenantDomainsService', () => {
 
   it('rejects a second domain for the same tenant', async () => {
     tx.select
-      .mockReturnValueOnce(selectResult([{ id: 'tenant-1', slug: 'greenfield' }]))
+      .mockReturnValueOnce(selectResult([{ id: 'tenant-1', slug: 'greenfield', status: 'ACTIVE' }]))
       .mockReturnValueOnce(selectResult([{ id: 'domain-1' }]));
 
     await expect(service.register('tenant-1', 'platform-admin-1')).rejects.toThrow(ConflictException);
@@ -88,9 +88,69 @@ describe('PlatformTenantDomainsService', () => {
   });
 
   it('rejects tenant slugs that cannot form a valid hostname', async () => {
-    tx.select.mockReturnValueOnce(selectResult([{ id: 'tenant-1', slug: 'invalid_slug' }]));
+    tx.select.mockReturnValueOnce(selectResult([{ id: 'tenant-1', slug: 'invalid_slug', status: 'ACTIVE' }]));
 
     await expect(service.register('tenant-1', 'platform-admin-1')).rejects.toThrow(BadRequestException);
+    expect(tx.insert).not.toHaveBeenCalled();
+  });
+
+  it('registers an approved alias hostname as PENDING_DNS', async () => {
+    const tenant = { id: 'tenant-1', slug: 'akonya-library', status: 'ACTIVE' };
+    const domain = {
+      id: 'domain-alias',
+      tenantId: tenant.id,
+      hostname: 'akonya.complace.co.ke',
+      status: 'PENDING_DNS',
+    };
+    tx.select
+      .mockReturnValueOnce(selectResult([tenant]))
+      .mockReturnValueOnce(selectResult([]));
+    tx.insert
+      .mockReturnValueOnce({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([domain]),
+        }),
+      })
+      .mockReturnValueOnce({
+        values: vi.fn().mockResolvedValue([{}]),
+      });
+
+    await expect(
+      service.register(tenant.id, 'platform-admin-1', 'Akonya.complace.co.ke'),
+    ).resolves.toEqual(domain);
+    expect(tx.insert).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects hostnames outside the configured root domain', async () => {
+    tx.select.mockReturnValueOnce(selectResult([
+      { id: 'tenant-1', slug: 'akonya-library', status: 'ACTIVE' },
+    ]));
+
+    await expect(
+      service.register('tenant-1', 'platform-admin-1', 'akonya.example.com'),
+    ).rejects.toThrow(BadRequestException);
+    expect(tx.insert).not.toHaveBeenCalled();
+  });
+
+  it('rejects reserved host labels', async () => {
+    tx.select.mockReturnValueOnce(selectResult([
+      { id: 'tenant-1', slug: 'akonya-library', status: 'ACTIVE' },
+    ]));
+
+    await expect(
+      service.register('tenant-1', 'platform-admin-1', 'api.complace.co.ke'),
+    ).rejects.toThrow(BadRequestException);
+    expect(tx.insert).not.toHaveBeenCalled();
+  });
+
+  it('does not register a hostname for a suspended tenant', async () => {
+    tx.select.mockReturnValueOnce(selectResult([
+      { id: 'tenant-1', slug: 'akonya-library', status: 'SUSPENDED' },
+    ]));
+
+    await expect(
+      service.register('tenant-1', 'platform-admin-1', 'akonya.complace.co.ke'),
+    ).rejects.toThrow(BadRequestException);
     expect(tx.insert).not.toHaveBeenCalled();
   });
 

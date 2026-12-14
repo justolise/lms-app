@@ -21,6 +21,9 @@ CHECK (identity_hash ~ '^[0-9a-f]{64}$');
 REVOKE ALL ON TABLE public.user_identity_lookup FROM PUBLIC;
 REVOKE ALL ON TABLE public.user_identity_lookup FROM lms_app;
 
+-- The restricted identity functions live outside the public application schema.
+CREATE SCHEMA IF NOT EXISTS identity_private AUTHORIZATION lms_identity_owner;
+
 -- Grant only the permissions required by the restricted function owner.
 GRANT USAGE ON SCHEMA public TO lms_identity_owner;
 GRANT USAGE ON TYPE public.identity_type TO lms_identity_owner;

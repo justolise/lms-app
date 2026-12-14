@@ -413,3 +413,33 @@ This repository is in active pilot preparation. Before contributing:
 1. Consult [`DECISIONS.md`](DECISIONS.md) and [`PROGRESS.md`](PROGRESS.md) — do not introduce scope changes without approval.
 2. Run the full verification suite (`pnpm typecheck && pnpm -r --if-present lint && pnpm test && pnpm --filter @lms/web build`) before opening a pull request.
 3. Ensure all commits adhere to conventional commit messages (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+
+## Tenant hostname registration and activation
+
+Tenant hostnames are resolved through the platform-managed `library_domains` registry. The hostname is separate from the tenant's canonical slug, so an approved alias can route to the existing tenant without renaming it.
+
+A Platform Super Admin can request a hostname for a tenant:
+
+```http
+POST /api/v1/platform/tenants/:tenantId/domains
+Content-Type: application/json
+
+{
+  "hostname": "akonya.complace.co.ke"
+}
+```
+
+The hostname must be a single-level subdomain of the configured `TENANT_ROOT_DOMAIN` (or `ROOT_DOMAIN` fallback), must not use a reserved platform label, and must not already be assigned. Omit `hostname` to retain the default slug-derived hostname. In production, set `ROOT_DOMAIN=complace.co.ke` for both the API and web app (the API also accepts `TENANT_ROOT_DOMAIN`; the web proxy accepts `NEXT_PUBLIC_ROOT_DOMAIN` as a fallback). Tenant routing and login fail closed if the root domain is not configured.
+
+Registration creates a `PENDING_DNS` record. Before activation, an operator must add the hostname to the existing Vercel project and configure the exact DNS target supplied by Vercel in Cloudflare, then manually verify DNS and HTTPS. A Platform Super Admin activates the domain using the existing domain status endpoint:
+
+```http
+PATCH /api/v1/platform/tenants/:tenantId/domains/:domainId/status
+Content-Type: application/json
+
+{
+  "status": "ACTIVE"
+}
+```
+
+Only an ACTIVE domain belonging to an ACTIVE tenant resolves. Unknown, pending, disabled, and suspended-tenant hostnames fail closed. No DNS records or production domain rows are created automatically by the application.

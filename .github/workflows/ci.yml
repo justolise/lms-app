@@ -55,9 +55,9 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: lms_migrator
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci_test_password
-          POSTGRES_DB: lms_test
+          POSTGRES_DB: lms
         ports:
           - 5432:5432
         options: >-
@@ -66,8 +66,8 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgres://lms_migrator:ci_test_password@localhost:5432/lms_test
-      MIGRATION_DATABASE_URL: postgres://lms_migrator:ci_test_password@localhost:5432/lms_test
+      DATABASE_URL: postgres://lms_app:ci_app_password@localhost:5432/lms
+      MIGRATION_DATABASE_URL: postgres://postgres:ci_test_password@localhost:5432/lms
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -85,6 +85,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Bootstrap database roles
+        run: |
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE lms_app LOGIN PASSWORD 'ci_app_password';" -c "CREATE ROLE lms_identity_owner NOLOGIN;"
 
       - name: Run Drizzle migrations
         run: |

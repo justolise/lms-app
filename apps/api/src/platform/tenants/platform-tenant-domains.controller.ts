@@ -14,6 +14,7 @@ import { CurrentPlatformUser } from '../decorators/current-platform-user.decorat
 import type { PlatformAccessTokenPayload } from '../auth/dto/platform-auth.dto.js';
 import { PlatformTenantDomainsService } from './platform-tenant-domains.service.js';
 import { UpdateLibraryDomainStatusDto } from './dto/platform-tenant-domains.dto.js';
+import { RegisterLibraryDomainDto } from './dto/register-library-domain.dto.js';
 
 @Controller(['platform/tenants/:tenantId/domains', 'api/platform/tenants/:tenantId/domains'])
 @UseGuards(PlatformAuthGuard)
@@ -24,9 +25,10 @@ export class PlatformTenantDomainsController {
   @HttpCode(HttpStatus.CREATED)
   register(
     @Param('tenantId') tenantId: string,
+    @Body() dto: RegisterLibraryDomainDto,
     @CurrentPlatformUser() user: PlatformAccessTokenPayload,
   ) {
-    return this.domainsService.register(tenantId, user.platformUserId);
+    return this.domainsService.register(tenantId, user.platformUserId, dto?.hostname);
   }
 
   @Get()
