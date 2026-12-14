@@ -57,7 +57,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci_test_password
-          POSTGRES_DB: lms_test
+          POSTGRES_DB: lms
         ports:
           - 5432:5432
         options: >-
@@ -66,8 +66,8 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgres://lms_app:ci_app_password@localhost:5432/lms_test
-      MIGRATION_DATABASE_URL: postgres://postgres:ci_test_password@localhost:5432/lms_test
+      DATABASE_URL: postgres://lms_app:ci_app_password@localhost:5432/lms
+      MIGRATION_DATABASE_URL: postgres://postgres:ci_test_password@localhost:5432/lms
     steps:
       - name: Checkout
         uses: actions/checkout@v7
