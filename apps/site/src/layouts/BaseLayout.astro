@@ -239,23 +239,82 @@ const organizationJsonLd = siteUrl
           </a>
           <a
             href={`${appUrl}/login`}
-            class="inline-flex items-center justify-center rounded-lg bg-primary px-3.5 sm:px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors whitespace-nowrap"
+            class="hidden sm:inline-flex items-center justify-center rounded-lg bg-primary px-3.5 sm:px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors whitespace-nowrap"
+          >
+            Sign In
+          </a>
+
+          <!-- Mobile hamburger -->
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            class="lg:hidden flex items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-surface-hover transition-colors cursor-pointer"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <svg
+              id="mobile-menu-icon-open"
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+            <svg
+              id="mobile-menu-icon-close"
+              class="h-5 w-5 hidden"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile nav drawer (matches apps/web PublicShell) -->
+      <nav
+        id="mobile-nav-drawer"
+        class="hidden lg:hidden border-t border-border bg-surface px-4 py-4 space-y-1"
+        aria-label="Mobile navigation"
+      >
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="mobile-nav-link block rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-hover transition-colors"
+          >
+            {link.label}
+          </a>
+        ))}
+        <div class="pt-2 border-t border-border mt-2 flex flex-col gap-2">
+          <a
+            href={`${appUrl}/request-membership`}
+            class="mobile-nav-link block rounded-lg border border-border bg-surface px-3 py-2 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+          >
+            Join a Library
+          </a>
+          <a
+            href={`${appUrl}/login`}
+            class="mobile-nav-link block rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
           >
             Sign In
           </a>
         </div>
-      </div>
-
-      <!-- Mobile quick nav -->
-      <nav
-        class="flex lg:hidden items-center gap-4 overflow-x-auto border-t border-border/70 px-4 py-2 text-xs font-medium text-muted-foreground"
-        aria-label="Mobile navigation"
-      >
-        {navLinks.map((link) => (
-          <a href={link.href} class="shrink-0 hover:text-foreground transition-colors">
-            {link.label}
-          </a>
-        ))}
       </nav>
     </header>
 
@@ -385,6 +444,35 @@ const organizationJsonLd = siteUrl
             applyTheme(val);
           }
         });
+      }
+
+      const menuToggle = document.getElementById("mobile-menu-toggle");
+      const menuDrawer = document.getElementById("mobile-nav-drawer");
+      const openIcon = document.getElementById("mobile-menu-icon-open");
+      const closeIcon = document.getElementById("mobile-menu-icon-close");
+
+      function setMenuOpen(open: boolean) {
+        if (!menuToggle || !menuDrawer) return;
+        menuDrawer.classList.toggle("hidden", !open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        openIcon?.classList.toggle("hidden", open);
+        closeIcon?.classList.toggle("hidden", !open);
+      }
+
+      menuToggle?.addEventListener("click", () => {
+        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+        setMenuOpen(!isOpen);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          setMenuOpen(false);
+        }
+      });
+
+      for (const link of document.querySelectorAll(".mobile-nav-link")) {
+        link.addEventListener("click", () => setMenuOpen(false));
       }
     </script>
   </body>

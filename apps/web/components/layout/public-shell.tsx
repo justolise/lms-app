@@ -164,8 +164,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
           {/* Right actions */}
           <div className="flex items-center gap-3">
-            <ThemeToggle />
-
             {user ? (
               <div className="hidden sm:flex items-center gap-2">
                 <Link
@@ -261,7 +259,13 @@ export function PublicShell({ children }: { children: ReactNode }) {
                 {link.label}
               </Link>
             ))}
-            <div className="pt-2 border-t border-border mt-2">
+            <div className="pt-2 border-t border-border mt-2 space-y-3">
+              <div className="flex items-center justify-between px-3 py-1">
+                <span className="text-sm font-medium text-foreground">
+                  Theme
+                </span>
+                <ThemeToggle />
+              </div>
               {user ? (
                 <div className="flex flex-col gap-2 pt-1">
                   <Link
@@ -306,8 +310,15 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {/* Brand column */}
             <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-              <Link href="/" className="inline-flex items-center mb-4">
-                <ComonPlaceLogo variant="light" size="sm" />
+              <Link href="/" className="inline-flex items-center gap-2 mb-4">
+                <ComonPlaceLogo
+                  variant="mark"
+                  size="sm"
+                  className="rounded bg-white p-0.5"
+                />
+                <span className="font-serif text-base font-bold text-white">
+                  ComPlace
+                </span>
               </Link>
               <p className="text-xs text-gold-200 font-medium mb-1.5">
                 Knowledge. Community. Opportunity.
