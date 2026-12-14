@@ -233,6 +233,77 @@ describe('AuthController', () => {
       }
     });
 
+    it('rejects an Akonya membership when the registered request hostname belongs to Greenpark', async () => {
+      const originalRoot = process.env.TENANT_ROOT_DOMAIN;
+      process.env.TENANT_ROOT_DOMAIN = 'example.test';
+      try {
+        authService.verifyCredentials.mockResolvedValue([{
+          ...membership,
+          tenantSlug: 'akonya-library',
+          tenantName: 'Akonya Library',
+        }]);
+        publicService.resolveTenantByHostname.mockResolvedValue({
+          id: '44444444-4444-4444-8444-444444444444',
+          slug: 'greenpark',
+        });
+
+        await expect(
+          controller.login(
+            {
+              type: 'EMAIL',
+              identifier: 'jane@example.com',
+              password: 'password123',
+            },
+            { hostname: 'greenpark.example.test', headers: {} } as any,
+            'Test Browser',
+            response as any,
+          ),
+        ).rejects.toThrow(UnauthorizedException);
+
+        expect(sessionService.createSession).not.toHaveBeenCalled();
+      } finally {
+        if (originalRoot === undefined) {
+          delete process.env.TENANT_ROOT_DOMAIN;
+        } else {
+          process.env.TENANT_ROOT_DOMAIN = originalRoot;
+        }
+      }
+    });
+
+    it('rejects a client-supplied tenant slug that conflicts with the resolved alias tenant', async () => {
+      const originalRoot = process.env.TENANT_ROOT_DOMAIN;
+      process.env.TENANT_ROOT_DOMAIN = 'example.test';
+      try {
+        authService.verifyCredentials.mockResolvedValue([membership]);
+        publicService.resolveTenantByHostname.mockResolvedValue({
+          id: membership.tenantId,
+          slug: 'akonya-library',
+        });
+
+        await expect(
+          controller.login(
+            {
+              type: 'EMAIL',
+              identifier: 'jane@example.com',
+              password: 'password123',
+              tenantSlug: 'greenpark',
+            },
+            { hostname: 'akonya.example.test', headers: {} } as any,
+            'Test Browser',
+            response as any,
+          ),
+        ).rejects.toThrow(UnauthorizedException);
+
+        expect(sessionService.createSession).not.toHaveBeenCalled();
+      } finally {
+        if (originalRoot === undefined) {
+          delete process.env.TENANT_ROOT_DOMAIN;
+        } else {
+          process.env.TENANT_ROOT_DOMAIN = originalRoot;
+        }
+      }
+    });
+
     it('auto-detects EMAIL when type is omitted and identifier contains @', async () => {
       authService.verifyCredentials.mockResolvedValue([membership]);
 
