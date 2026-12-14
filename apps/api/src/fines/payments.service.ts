@@ -4,7 +4,9 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { timingSafeEqual } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
 import { and, desc, eq } from 'drizzle-orm';
 import { DatabaseService } from '../database/database.service.js';
@@ -183,6 +185,11 @@ export class PaymentsService {
         );
       }
 
+      const callbackSecret = (process.env.MPESA_CALLBACK_SECRET ?? '').trim();
+      const callbackUrl = callbackSecret
+        ? `${callbackBase}/api/v1/fines/payments/mpesa/callback/${tenantId}?token=${encodeURIComponent(callbackSecret)}`
+        : `${callbackBase}/api/v1/fines/payments/mpesa/callback/${tenantId}`;
+
       const stkRes = await fetch(`${baseUrl}/mpesa/stkpush/v1/processrequest`, {
         method: 'POST',
         headers: {
@@ -198,7 +205,7 @@ export class PaymentsService {
           PartyA: normalizedPhone,
           PartyB: shortCode,
           PhoneNumber: normalizedPhone,
-          CallBackURL: `${callbackBase}/api/v1/fines/payments/mpesa/callback/${tenantId}`,
+          CallBackURL: callbackUrl,
           AccountReference: 'ComPlaceLibrary',
           TransactionDesc: 'Library Fine Payment',
         }),
@@ -267,6 +274,30 @@ export class PaymentsService {
     });
   }
 
+  verifyCallbackToken(providedToken: string | undefined): void {
+    const expected = (process.env.MPESA_CALLBACK_SECRET ?? '').trim();
+    if (!expected) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new UnauthorizedException(
+          'M-Pesa callback verification secret is not configured',
+        );
+      }
+      return;
+    }
+
+    const candidate = (providedToken ?? '').trim();
+    const expectedBuf = Buffer.from(expected, 'utf8');
+    const candidateBuf = Buffer.from(candidate, 'utf8');
+
+    if (
+      expectedBuf.length === 0 ||
+      expectedBuf.length !== candidateBuf.length ||
+      !timingSafeEqual(expectedBuf, candidateBuf)
+    ) {
+      throw new UnauthorizedException('Invalid M-Pesa callback token');
+    }
+  }
+
   async handleMpesaCallback(
     tenantId: string,
     payload: MpesaStkCallbackPayload,
@@ -307,6 +338,21 @@ export class PaymentsService {
       });
 
       if (stk?.ResultCode === 0) {
+        const amountItem = stk.CallbackMetadata?.Item?.find(
+          (i) => i.Name === 'Amount',
+        );
+        if (amountItem?.Value !== undefined && amountItem?.Value !== null) {
+          const paidMinorUnits = Math.round(Number(amountItem.Value) * 100);
+          if (
+            !Number.isFinite(paidMinorUnits) ||
+            paidMinorUnits !== payment.amountMinorUnits
+          ) {
+            throw new BadRequestException(
+              'M-Pesa callback amount does not match pending payment amount',
+            );
+          }
+        }
+
         const receiptItem = stk.CallbackMetadata?.Item?.find(
           (i) => i.Name === 'MpesaReceiptNumber',
         );

@@ -69,14 +69,6 @@ export function LoginForm() {
         return;
       }
 
-      if (
-        typeof window !== "undefined" &&
-        "accessToken" in data &&
-        typeof data.accessToken === "string"
-      ) {
-        localStorage.setItem("lms_access_token", data.accessToken);
-      }
-
       await refreshProfile();
 
       if (data.user?.mustChangePassword) {
@@ -104,14 +96,6 @@ export function LoginForm() {
 
     try {
       const data = await authService.selectMembership(selectedTenantId);
-
-      if (
-        typeof window !== "undefined" &&
-        "accessToken" in data &&
-        typeof data.accessToken === "string"
-      ) {
-        localStorage.setItem("lms_access_token", data.accessToken);
-      }
 
       await refreshProfile();
 

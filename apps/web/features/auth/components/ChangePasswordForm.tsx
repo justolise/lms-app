@@ -57,11 +57,6 @@ export function ChangePasswordForm() {
         isFirstLogin ? undefined : currentPassword,
       );
 
-      // Explicitly clear local storage token & logout state
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("lms_access_token");
-      }
-
       await logout();
       router.push(
         "/login?message=Password%20changed%20successfully.%20Please%20sign%20in%20with%20your%20new%20password.",

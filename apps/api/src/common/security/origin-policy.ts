@@ -98,8 +98,8 @@ export function isCsrfOriginValid(
 
   const requestOrigin = extractRequestOrigin(originHeader, refererHeader);
   if (!requestOrigin) {
-    // Allow when neither Origin nor Referer is present (e.g. same-origin curl/test client)
-    return true;
+    // Do not treat missing Origin and Referer as safe for browser cookie-authenticated mutations
+    return false;
   }
 
   return isOriginAllowed(requestOrigin, allowlist);

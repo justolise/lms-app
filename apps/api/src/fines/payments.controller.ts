@@ -67,8 +67,10 @@ export class PaymentsController {
   @HttpCode(HttpStatus.OK)
   async handleMpesaCallback(
     @Param('tenantId', ParseUUIDPipe) tenantId: string,
+    @Query('token') callbackToken: string | undefined,
     @Body() body: MpesaStkCallbackPayload,
   ) {
+    this.paymentsService.verifyCallbackToken(callbackToken);
     return this.paymentsService.handleMpesaCallback(tenantId, body);
   }
 

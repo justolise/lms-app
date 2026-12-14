@@ -64,7 +64,6 @@ export class PlatformAuthController {
       return {
         mfaRequired: true,
         message: 'Multi-factor authentication required',
-        tempToken: result.tempToken,
       };
     }
 
@@ -73,8 +72,6 @@ export class PlatformAuthController {
     return {
       mfaRequired: false,
       user: result.user,
-      accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
     };
   }
 
@@ -109,8 +106,6 @@ export class PlatformAuthController {
     return {
       success: true,
       user: result.user,
-      accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
     };
   }
 
@@ -141,8 +136,6 @@ export class PlatformAuthController {
 
     return {
       success: true,
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
     };
   }
 

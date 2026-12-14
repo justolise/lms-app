@@ -56,6 +56,16 @@ describe('Origin & CSRF Policy', () => {
         allowlist,
       ),
     ).toBe(false);
+
+    expect(
+      isCsrfOriginValid(
+        'POST',
+        'access_token=abc',
+        undefined,
+        undefined,
+        allowlist,
+      ),
+    ).toBe(false);
   });
 
   it('allows cookie-authenticated mutating requests from allowed origins and non-cookie webhooks', () => {

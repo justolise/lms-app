@@ -54,21 +54,6 @@ class ApiClient {
       requestHeaders["Content-Type"] = "application/json";
     }
 
-    // Attach bearer token from localStorage if available (supports 24h persistent sessions across refreshes)
-    if (typeof window !== "undefined") {
-      if (path.includes("/platform/")) {
-        const platformToken = localStorage.getItem("lms_platform_access_token");
-        if (platformToken && !requestHeaders.Authorization) {
-          requestHeaders.Authorization = `Bearer ${platformToken}`;
-        }
-      } else {
-        const tenantToken = localStorage.getItem("lms_access_token");
-        if (tenantToken && !requestHeaders.Authorization) {
-          requestHeaders.Authorization = `Bearer ${tenantToken}`;
-        }
-      }
-    }
-
     const res = await fetch(url, {
       method,
       headers: requestHeaders,
@@ -94,62 +79,16 @@ class ApiClient {
           ? ENDPOINTS.platform.refresh
           : ENDPOINTS.auth.refresh;
 
-        // Attempt silent session refresh once
+        // Attempt silent HttpOnly cookie refresh once
         if (!this.refreshPromise) {
           this.refreshPromise = (async () => {
             try {
-              const refreshHeaders: Record<string, string> = {};
-              let refreshBody: unknown;
-
-              if (isPlatformApi && typeof window !== "undefined") {
-                const storedRt = localStorage.getItem(
-                  "lms_platform_refresh_token",
-                );
-                if (storedRt) {
-                  refreshHeaders["Content-Type"] = "application/json";
-                  refreshBody = JSON.stringify({ refreshToken: storedRt });
-                }
-              }
-
               const refreshRes = await fetch(refreshEndpoint, {
                 method: "POST",
-                headers: refreshHeaders,
                 credentials: "include",
-                body: refreshBody as BodyInit | undefined,
               });
 
-              if (refreshRes.ok) {
-                if (typeof window !== "undefined") {
-                  try {
-                    const data = await refreshRes.json();
-                    if (isPlatformApi) {
-                      if (data?.accessToken) {
-                        localStorage.setItem(
-                          "lms_platform_access_token",
-                          data.accessToken,
-                        );
-                      }
-                      if (data?.refreshToken) {
-                        localStorage.setItem(
-                          "lms_platform_refresh_token",
-                          data.refreshToken,
-                        );
-                      }
-                    } else {
-                      if (data?.accessToken) {
-                        localStorage.setItem(
-                          "lms_access_token",
-                          data.accessToken,
-                        );
-                      }
-                    }
-                  } catch {
-                    // Ignore JSON parse error if response was empty
-                  }
-                }
-                return true;
-              }
-              return false;
+              return refreshRes.ok;
             } catch {
               return false;
             } finally {

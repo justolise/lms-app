@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PaymentsService } from './payments.service.js';
 
@@ -149,6 +149,65 @@ describe('PaymentsService', () => {
       });
 
       expect(res).toEqual({ processed: true, status: 'COMPLETED' });
+    });
+
+    it('rejects ResultCode=0 callback when paid Amount does not match pending payment', async () => {
+      mockTx.select.mockReturnValueOnce({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        for: vi.fn().mockResolvedValue([
+          {
+            id: 'pay-1',
+            tenantId: 't-1',
+            userId: 'user-1',
+            status: 'PENDING',
+            amountMinorUnits: 50000,
+          },
+        ]),
+      });
+
+      mockTx.insert.mockReturnValueOnce({
+        values: vi.fn().mockResolvedValue([{}]),
+      });
+
+      await expect(
+        service.handleMpesaCallback('t-1', {
+          Body: {
+            stkCallback: {
+              CheckoutRequestID: 'ws_CO_123',
+              ResultCode: 0,
+              CallbackMetadata: {
+                Item: [
+                  { Name: 'Amount', Value: 100 },
+                  { Name: 'MpesaReceiptNumber', Value: 'QWE123RTY' },
+                ],
+              },
+            },
+          },
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('verifyCallbackToken', () => {
+    it('rejects invalid callback token when MPESA_CALLBACK_SECRET is configured', () => {
+      const original = process.env.MPESA_CALLBACK_SECRET;
+      process.env.MPESA_CALLBACK_SECRET = 'super-secret-callback-token';
+      try {
+        expect(() => service.verifyCallbackToken('wrong-token')).toThrow(
+          UnauthorizedException,
+        );
+        expect(() =>
+          service.verifyCallbackToken('super-secret-callback-token'),
+        ).not.toThrow();
+      } finally {
+        if (original === undefined) {
+          delete process.env.MPESA_CALLBACK_SECRET;
+        } else {
+          process.env.MPESA_CALLBACK_SECRET = original;
+        }
+      }
     });
   });
 });

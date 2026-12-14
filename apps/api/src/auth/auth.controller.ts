@@ -120,8 +120,6 @@ export class AuthController {
 
     return {
       authenticated: true,
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
       user: {
         id: membership.userId,
         fullName: membership.fullName,
@@ -193,8 +191,6 @@ export class AuthController {
 
     return {
       authenticated: true,
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
       user: {
         id: membership.userId,
         fullName: membership.fullName,

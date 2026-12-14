@@ -20,7 +20,6 @@ interface LoginSuccessResponse {
 
 interface MfaRequiredResponse {
   mfaRequired: true;
-  tempToken: string;
 }
 
 export default function PlatformLoginPage() {
@@ -32,7 +31,6 @@ export default function PlatformLoginPage() {
 
   // Step 2 State (TOTP MFA)
   const [isMfaStep, setIsMfaStep] = useState(false);
-  const [tempToken, setTempToken] = useState("");
   const [totpCode, setTotpCode] = useState("");
 
   const [isLoading, setIsLoading] = useState(false);
@@ -53,15 +51,8 @@ export default function PlatformLoginPage() {
       });
 
       if ("mfaRequired" in res && res.mfaRequired) {
-        setTempToken(res.tempToken);
         setIsMfaStep(true);
       } else {
-        if ("accessToken" in res && typeof res.accessToken === "string") {
-          localStorage.setItem("lms_platform_access_token", res.accessToken);
-        }
-        if ("refreshToken" in res && typeof res.refreshToken === "string") {
-          localStorage.setItem("lms_platform_refresh_token", res.refreshToken);
-        }
         router.push("/platform");
       }
     } catch (err) {
@@ -78,21 +69,9 @@ export default function PlatformLoginPage() {
     setIsLoading(true);
 
     try {
-      const res = await apiClient.post<{
-        success: boolean;
-        accessToken?: string;
-        refreshToken?: string;
-      }>(ENDPOINTS.platform.mfaVerify, {
-        tempToken,
+      await apiClient.post<{ success: boolean }>(ENDPOINTS.platform.mfaVerify, {
         code: totpCode.trim(),
       });
-
-      if (res?.accessToken) {
-        localStorage.setItem("lms_platform_access_token", res.accessToken);
-      }
-      if (res?.refreshToken) {
-        localStorage.setItem("lms_platform_refresh_token", res.refreshToken);
-      }
 
       router.push("/platform");
     } catch (err) {

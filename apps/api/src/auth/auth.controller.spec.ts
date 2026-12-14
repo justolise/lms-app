@@ -115,6 +115,8 @@ describe('AuthController', () => {
           name: membership.tenantName,
         },
       });
+      expect(result).not.toHaveProperty('accessToken');
+      expect(result).not.toHaveProperty('refreshToken');
     });
 
     it('auto-detects EMAIL when type is omitted and identifier contains @', async () => {
@@ -291,6 +293,8 @@ describe('AuthController', () => {
           name: membership.tenantName,
         },
       });
+      expect(result).not.toHaveProperty('accessToken');
+      expect(result).not.toHaveProperty('refreshToken');
     });
 
     it('rejects a library not included in the selection token', async () => {
