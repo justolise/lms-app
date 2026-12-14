@@ -1,4 +1,4 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { Request, Response } from 'express';
 
@@ -7,6 +7,7 @@ import { AuthService } from './auth.service.js';
 import { SessionService } from './session/session.service.js';
 import { TokenService } from './token/token.service.js';
 import { OtpService } from './otp/otp.service.js';
+import { PublicService } from '../public/public.service.js';
 
 describe('AuthController', () => {
   const membership = {
@@ -15,6 +16,7 @@ describe('AuthController', () => {
     tenantName: 'Central Library',
     fullName: 'Jane Member',
     role: 'MEMBER' as const,
+    mustChangePassword: false,
   };
 
   const session = {
@@ -48,6 +50,10 @@ describe('AuthController', () => {
     verifyAndResetPassword: vi.fn(),
   };
 
+  const publicService = {
+    resolveTenantByHostname: vi.fn(),
+  };
+
   let controller: AuthController;
 
   let response: {
@@ -63,6 +69,7 @@ describe('AuthController', () => {
       sessionService as unknown as SessionService,
       tokenService as unknown as TokenService,
       otpService as unknown as OtpService,
+      publicService as unknown as PublicService,
     );
 
     response = {
@@ -99,6 +106,7 @@ describe('AuthController', () => {
         tenantId: membership.tenantId,
         role: membership.role,
         deviceName: 'Test Browser',
+        mustChangePassword: false,
       });
 
       expect(response.cookie).toHaveBeenCalledTimes(2);
@@ -149,37 +157,73 @@ describe('AuthController', () => {
       expect(sessionService.createSession).not.toHaveBeenCalled();
     });
 
-    it('rejects login when Origin subdomain is greenpark even if tenantSlug is omitted', async () => {
+    it('rejects login from an unregistered tenant hostname even when tenantSlug is omitted', async () => {
       const originalRoot = process.env.TENANT_ROOT_DOMAIN;
       process.env.TENANT_ROOT_DOMAIN = 'example.test';
       try {
-        authService.verifyCredentials.mockResolvedValue([
-          {
-            userId: 'user-1',
-            tenantId: 'tenant-1',
-            tenantSlug: 'akonya-library',
-            tenantName: 'Akonya Library',
-            fullName: 'Test Patron',
-            role: 'MEMBER',
-          },
-        ]);
+        authService.verifyCredentials.mockResolvedValue([membership]);
+        publicService.resolveTenantByHostname.mockRejectedValue(
+          new NotFoundException('No active library is available for this hostname'),
+        );
 
         await expect(
           controller.login(
             {
               type: 'EMAIL',
-              identifier: 'patron@example.com',
-              password: 'Password123!',
+              identifier: 'jane@example.com',
+              password: 'password123',
             },
-            {
-              headers: { origin: 'https://greenpark.example.test' },
-            } as any,
+            { hostname: 'greenpark.example.test', headers: {} } as any,
             'Test Browser',
             response as any,
           ),
         ).rejects.toThrow(UnauthorizedException);
 
         expect(sessionService.createSession).not.toHaveBeenCalled();
+      } finally {
+        if (originalRoot === undefined) {
+          delete process.env.TENANT_ROOT_DOMAIN;
+        } else {
+          process.env.TENANT_ROOT_DOMAIN = originalRoot;
+        }
+      }
+    });
+
+    it('matches a tenant hostname alias to its canonical tenant ID', async () => {
+      const originalRoot = process.env.TENANT_ROOT_DOMAIN;
+      process.env.TENANT_ROOT_DOMAIN = 'example.test';
+      try {
+        authService.verifyCredentials.mockResolvedValue([{
+          ...membership,
+          tenantSlug: 'akonya-library',
+          tenantName: 'Akonya Library',
+        }]);
+        publicService.resolveTenantByHostname.mockResolvedValue({
+          id: membership.tenantId,
+          slug: 'akonya-library',
+        });
+
+        const result = await controller.login(
+          {
+            type: 'EMAIL',
+            identifier: 'jane@example.com',
+            password: 'password123',
+          },
+          { hostname: 'akonya.example.test', headers: {} } as any,
+          'Test Browser',
+          response as any,
+        );
+
+        expect(publicService.resolveTenantByHostname).toHaveBeenCalledWith(
+          'akonya.example.test',
+        );
+        expect(sessionService.createSession).toHaveBeenCalledWith(
+          expect.objectContaining({ tenantId: membership.tenantId }),
+        );
+        expect(result).toMatchObject({
+          authenticated: true,
+          library: { id: membership.tenantId, name: 'Central Library' },
+        });
       } finally {
         if (originalRoot === undefined) {
           delete process.env.TENANT_ROOT_DOMAIN;
