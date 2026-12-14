@@ -454,7 +454,7 @@ export class AuthController {
     )
       .trim()
       .toLowerCase()
-      .replace(/^\\.+|\\.+$/g, '');
+      .replace(/^\.+|\.+$/g, '');
     if (!rootDomain) return null;
 
     // Express derives hostname from the request Host / trusted forwarded host.
@@ -462,7 +462,7 @@ export class AuthController {
     const hostname = (request.hostname || '')
       .trim()
       .toLowerCase()
-      .replace(/\\.$/, '');
+      .replace(/\.$/, '');
 
     if (!hostname || hostname === rootDomain || !hostname.endsWith(`.${rootDomain}`)) {
       return null;
