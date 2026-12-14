@@ -5,6 +5,7 @@ import { DatabaseService } from '../database/database.service.js';
 import {
 	catalogueItems,
 	loans,
+	notificationAttempts,
 	notifications,
 	users,
 } from '../database/schema.js';
@@ -148,10 +149,24 @@ export class NotificationsService {
 					await this.smsDelivery.sendSms(notification.recipient, notification.body);
 				}
 
+				const attemptNum = (notification.attemptCount ?? 0) + 1;
 				await this.database.withTenant(tenantId, async (tx) => {
+					await tx.insert(notificationAttempts).values({
+						tenantId,
+						notificationId: notification.id,
+						channel: notification.channel,
+						attemptNumber: attemptNum,
+						status: 'SENT',
+					});
+
 					await tx
 						.update(notifications)
-						.set({ status: 'SENT', sentAt: now, updatedAt: now })
+						.set({
+							status: 'SENT',
+							attemptCount: attemptNum,
+							sentAt: now,
+							updatedAt: now,
+						})
 						.where(
 							and(
 								eq(notifications.tenantId, tenantId),
@@ -162,17 +177,30 @@ export class NotificationsService {
 			} catch (err) {
 				const attempts = (notification.attemptCount ?? 0) + 1;
 				const failed = attempts >= MAX_ATTEMPTS;
+				const nextRetryAt = new Date(
+					now.getTime() + Math.pow(2, attempts) * 60_000,
+				);
 
 				this.logger.warn(
 					`Notification ${notification.id} delivery failed (attempt ${attempts}): ${String(err)}`,
 				);
 
 				await this.database.withTenant(tenantId, async (tx) => {
+					await tx.insert(notificationAttempts).values({
+						tenantId,
+						notificationId: notification.id,
+						channel: notification.channel,
+						attemptNumber: attempts,
+						status: 'FAILED',
+						errorMessage: String(err).slice(0, 1000),
+					});
+
 					await tx
 						.update(notifications)
 						.set({
 							status: failed ? 'FAILED' : 'PENDING',
 							attemptCount: attempts,
+							scheduledFor: failed ? notification.scheduledFor : nextRetryAt,
 							errorMessage: String(err).slice(0, 1000),
 							updatedAt: now,
 						})

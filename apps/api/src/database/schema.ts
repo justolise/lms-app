@@ -1711,3 +1711,30 @@ export const paymentEvents = pgTable(
     index('payment_events_payment_idx').on(table.tenantId, table.paymentId),
   ],
 );
+
+// Phase 9: Notification Delivery Attempts
+export const notificationAttempts = pgTable(
+  'notification_attempts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    notificationId: uuid('notification_id')
+      .notNull()
+      .references(() => notifications.id, { onDelete: 'cascade' }),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    attemptNumber: integer('attempt_number').notNull(),
+    status: varchar('status', { length: 16 }).notNull(),
+    errorMessage: text('error_message'),
+    attemptedAt: timestamp('attempted_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('notification_attempts_notification_idx').on(
+      table.tenantId,
+      table.notificationId,
+    ),
+  ],
+);

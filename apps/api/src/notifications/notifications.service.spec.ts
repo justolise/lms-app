@@ -192,6 +192,9 @@ describe('NotificationsService (NOT-1 & NOT-2)', () => {
 			expect(updatedValues).toHaveLength(1);
 			expect(updatedValues[0].status).toBe('SENT');
 			expect(updatedValues[0].sentAt).toBeInstanceOf(Date);
+			expect(insertedValues).toHaveLength(1);
+			expect(insertedValues[0].status).toBe('SENT');
+			expect(insertedValues[0].attemptNumber).toBe(1);
 		});
 
 		it('handles delivery failure: increments attemptCount and sets status to FAILED when attempts >= 3', async () => {
@@ -248,6 +251,9 @@ describe('NotificationsService (NOT-1 & NOT-2)', () => {
 
 			expect(updatedValues).toHaveLength(1);
 			expect(updatedValues[0].status).toBe('PENDING');
+			expect(insertedValues).toHaveLength(1);
+			expect(insertedValues[0].status).toBe('FAILED');
+			expect(updatedValues[0].scheduledFor).toBeInstanceOf(Date);
 			expect(updatedValues[0].attemptCount).toBe(1);
 		});
 	});

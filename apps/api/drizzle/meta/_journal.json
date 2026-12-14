@@ -162,6 +162,13 @@
       "when": 1797150000000,
       "tag": "0022_phase8_payments_and_mpesa",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797250000000,
+      "tag": "0023_phase9_notification_attempts",
+      "breakpoints": true
     }
   ]
 }
