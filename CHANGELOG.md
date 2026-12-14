@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.16.0](https://github.com/justolise/lms-app/compare/v0.15.0...v0.16.0) (2026-12-14)
+
+
+### Features
+
+* **api,db:** Phase 4 per-title and per-copy lost replacement amount overrides ([85a3f96](https://github.com/justolise/lms-app/commit/85a3f96af2e29b7ef8b5ef9b0854820f44967fd2))
+* **api,db:** Phase 8 manual and M-Pesa STK payments with idempotent reconciliation ([6f2b398](https://github.com/justolise/lms-app/commit/6f2b398c31752840c30869c2340c91395f00b3e1))
+* **api,db:** Phase 9 notification_attempts tracking and exponential backoff ([9f09840](https://github.com/justolise/lms-app/commit/9f098407ee295e02885662d75bb42ba793c93c11))
+* **api,web,db:** Phase 5 minor protection, consent records, and Guardian Portal ([5fbfec0](https://github.com/justolise/lms-app/commit/5fbfec05f76cbb5a227b5b003b7dec02d7ab4c7d))
+* **api,web:** Phase 2 worker split, invitation onboarding, and email-first auth alerts ([d4091c8](https://github.com/justolise/lms-app/commit/d4091c8b5f880dc6590ca05d1191be0a092e95a8))
+* **api,web:** Phase 3 invite-link onboarding UI and TenantSettings API/UI ([9af7540](https://github.com/justolise/lms-app/commit/9af7540eab0c1b639a890ffb05a2a698a58069e0))
+* **api:** add Resend HTTPS API support for email delivery ([bc66bba](https://github.com/justolise/lms-app/commit/bc66bbab7f8cf9d983ff5354b2b2037be1af8bb1))
+* **api:** Phase 4 enforce CSRF Origin validation and harden wildcard CORS matching ([3d4b49a](https://github.com/justolise/lms-app/commit/3d4b49a8a8197053fa6ec3c1786ea7d467f899cb))
+* **api:** Phase 6-7 teacher borrowing policy and PostgreSQL concurrency e2e test ([f1896ff](https://github.com/justolise/lms-app/commit/f1896fffd6fdb571482d8db3ad5fc08c6b37b9cd))
+* **api:** send automatic onboarding email when provisioning tenant admin ([060a7f2](https://github.com/justolise/lms-app/commit/060a7f28d08431ef965d9ea381b86ddfd496ca92))
+* **api:** support REDIS_KEY_PREFIX for shared Redis instances ([68edfd4](https://github.com/justolise/lms-app/commit/68edfd45b3944e054bfb9f164a67eaaaa9a7437e))
+* **brand,ui:** Phase 6 update ComPlace logos/icons, unify copy, and harden mobile overflow ([9496874](https://github.com/justolise/lms-app/commit/949687490c09ff97159b2c52bb7c97f7f36b8f16))
+* **brand:** update library hero image with sunlit Nairobi public library interior ([a5291c9](https://github.com/justolise/lms-app/commit/a5291c9f4b690ae926f39387c20efd48bd2768c1))
+* **db,api,web:** Phase 1 invitations/tenant_settings schema, RLS, and /api/v1 versioning ([653f9a4](https://github.com/justolise/lms-app/commit/653f9a429b9812d6f5473c764aaa64a987399dc4))
+* **site,web,api:** unify Tailwind theme, migrate public pages, and enable tenant subdomain routing ([50c46bb](https://github.com/justolise/lms-app/commit/50c46bb995d88b3055c8c2fcfecb619ca03d9111))
+* **site:** add dark mode theme toggle, SEO metadata, robots.txt, and env-driven social links ([3ef884d](https://github.com/justolise/lms-app/commit/3ef884d6e68ebe92591d689b1b74b0e78d005a09))
+* **site:** match apps/web 3-way light/dark/system theme switcher ([9fdc6ea](https://github.com/justolise/lms-app/commit/9fdc6ea0d484ac2604dda3ba1158459a9a5e9f33))
+* **site:** Phase 11 scaffold Astro public website for ComPlace ([fe7cd5f](https://github.com/justolise/lms-app/commit/fe7cd5f78a1c051365a0d1bf6300b0f218d95076))
+* **site:** Phase 3 centralize env config and add live library directory hydration ([131b979](https://github.com/justolise/lms-app/commit/131b9796e0b0b004e81a2a2a7de11a14f2f59d0c))
+* **ui:** add mobile hamburger menu in site and move theme switcher to menu + align logo in web ([315702d](https://github.com/justolise/lms-app/commit/315702dce28ec38d00424a0f068366a373874031))
+* **web:** Phase 2 add workspace/platform error boundaries and WidgetErrorBoundary ([da7edaa](https://github.com/justolise/lms-app/commit/da7edaa8f4f52492945e13209624166a7d61e195))
+* **web:** Phase 2 migrate to proxy.ts with full tenant subdomain routing and tests ([902d453](https://github.com/justolise/lms-app/commit/902d4535142df140933ef3542c494a71144da6cd))
+
+
+### Bug Fixes
+
+* **api,worker:** Phase 7 pin PostgreSQL advisory locks to a dedicated pool client ([70b4d36](https://github.com/justolise/lms-app/commit/70b4d3696e7395d6a07ebb816abada10725b8510))
+* **api:** return 409 ConflictException on duplicate phone when provisioning tenant admin ([ee5f962](https://github.com/justolise/lms-app/commit/ee5f962e5f194f3d55c890f0c226d41b0a64af3d))
+* **auth,web:** enforce role-aware UI, reject unregistered subdomains, and scope subdomain login to tenant ([5ad1a51](https://github.com/justolise/lms-app/commit/5ad1a51a4b117009bacaf7b4c186d594c49ae247))
+* **deps:** pin TypeScript to 6.0.3 for NestJS compatibility and CI ([d183758](https://github.com/justolise/lms-app/commit/d183758474ccefca7a6202cadc61297b4e3212a2))
+* **security:** bind tenant routing and login to registered hostnames ([#96](https://github.com/justolise/lms-app/issues/96)) ([2432395](https://github.com/justolise/lms-app/commit/24323955f3b89e33d9411b1785157249cb77901b))
+* **security:** P0 fail-closed tenant verification, hostname-path consistency, and tenant-bound auth ([33f3458](https://github.com/justolise/lms-app/commit/33f3458ca4cf50762a180b3ecc47de285b4d95f1))
+* **security:** Phase 1 enforce HttpOnly-only auth, strict CSRF origin policy, and M-Pesa callback verification ([5fc43b7](https://github.com/justolise/lms-app/commit/5fc43b7f6eb2db1a409cb1c045e0e4a241eb5939))
+* **site:** add Astro tsconfig.json and untrack generated .astro directory ([00264f8](https://github.com/justolise/lms-app/commit/00264f861c80fe04662e6b26ac1aa3249f2e1903))
+* **web:** read tenant root domain strictly from env vars ([9114e00](https://github.com/justolise/lms-app/commit/9114e0016b2c31bf5c0e661470802fa3302bc497))
+
+
+### Documentation
+
+* **ops:** document /health/live vs /health/ready and Render Free outbox strategy ([1b1a24b](https://github.com/justolise/lms-app/commit/1b1a24b8317870e35c893ba088b3fd4284054c82))
+
+
+### Code Refactoring
+
+* **api:** centralize email templates and shared tenant/crypto helpers ([19182b1](https://github.com/justolise/lms-app/commit/19182b1124fb6dc96d449eb50f0eaaf7ca4df221))
+* **api:** extract invitation and tenant-admin interfaces into dedicated files ([e7bf3fe](https://github.com/justolise/lms-app/commit/e7bf3fed99dec95331ad6f51eaec67ddd0cca72d))
+
 ## [0.15.0](https://github.com/justolise/lms-app/compare/v0.14.2...v0.15.0) (2026-12-08)
 
 
