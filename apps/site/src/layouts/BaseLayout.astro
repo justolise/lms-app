@@ -133,13 +133,14 @@ const organizationJsonLd = siteUrl
       <script type="application/ld+json" set:html={organizationJsonLd} />
     )}
 
-    <!-- Theme initialization (prevents flash before hydration) -->
+    <!-- Theme initialization (matches apps/web ThemeProvider) -->
     <script is:inline>
       (function () {
         try {
-          var saved = localStorage.getItem("complace-theme");
+          var saved = localStorage.getItem("lms-theme-preference") || "system";
           var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          if (saved === "dark" || (!saved && prefersDark)) {
+          var isDark = saved === "dark" || (saved === "system" && prefersDark);
+          if (isDark) {
             document.documentElement.classList.add("dark");
           } else {
             document.documentElement.classList.remove("dark");
@@ -173,42 +174,62 @@ const organizationJsonLd = siteUrl
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <button
-            id="theme-toggle"
-            type="button"
-            aria-label="Toggle color theme"
-            aria-pressed="false"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted transition-colors cursor-pointer"
+          <fieldset
+            aria-label="Theme selection"
+            class="inline-flex items-center rounded-lg border border-border bg-surface p-1 shadow-xs m-0"
           >
-            <svg
-              class="h-4 w-4 block dark:hidden"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+            <button
+              type="button"
+              data-theme-value="light"
+              aria-pressed="false"
+              title="Light theme"
+              aria-label="Light theme"
+              class="theme-btn rounded-md p-1.5 text-xs font-medium transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"
-              />
-            </svg>
-            <svg
-              class="h-4 w-4 hidden dark:block text-gold-400"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-theme-value="dark"
+              aria-pressed="false"
+              title="Dark theme"
+              aria-label="Dark theme"
+              class="theme-btn rounded-md p-1.5 text-xs font-medium transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
             >
-              <circle cx="12" cy="12" r="5" />
-              <path
-                stroke-linecap="round"
-                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
-              />
-            </svg>
-          </button>
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-theme-value="system"
+              aria-pressed="true"
+              title="Follow system"
+              aria-label="Follow system theme"
+              class="theme-btn rounded-md p-1.5 text-xs font-medium transition-colors cursor-pointer bg-primary text-primary-foreground shadow-xs"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+            </button>
+          </fieldset>
 
           <a
             href={`${appUrl}/request-membership`}
@@ -315,19 +336,54 @@ const organizationJsonLd = siteUrl
     </footer>
 
     <script>
-      const toggle = document.getElementById("theme-toggle");
-      if (toggle) {
-        const syncState = () => {
-          const isDark = document.documentElement.classList.contains("dark");
-          toggle.setAttribute("aria-pressed", String(isDark));
-        };
-        syncState();
-        toggle.addEventListener("click", () => {
-          const isDark = document.documentElement.classList.toggle("dark");
-          try {
-            localStorage.setItem("complace-theme", isDark ? "dark" : "light");
-          } catch {}
-          syncState();
+      const STORAGE_KEY = "lms-theme-preference";
+      const buttons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(".theme-btn[data-theme-value]"),
+      );
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function readStoredTheme(): "light" | "dark" | "system" {
+        try {
+          const val = localStorage.getItem(STORAGE_KEY);
+          if (val === "light" || val === "dark" || val === "system") return val;
+        } catch {}
+        return "system";
+      }
+
+      function applyTheme(theme: "light" | "dark" | "system") {
+        const isDark = theme === "dark" || (theme === "system" && media.matches);
+        document.documentElement.classList.toggle("dark", isDark);
+
+        for (const btn of buttons) {
+          const active = btn.dataset.themeValue === theme;
+          btn.setAttribute("aria-pressed", String(active));
+          btn.classList.toggle("bg-primary", active);
+          btn.classList.toggle("text-primary-foreground", active);
+          btn.classList.toggle("shadow-xs", active);
+          btn.classList.toggle("text-muted-foreground", !active);
+          btn.classList.toggle("hover:text-foreground", !active);
+        }
+      }
+
+      let currentTheme = readStoredTheme();
+      applyTheme(currentTheme);
+
+      media.addEventListener("change", () => {
+        if (currentTheme === "system") {
+          applyTheme("system");
+        }
+      });
+
+      for (const btn of buttons) {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.themeValue;
+          if (val === "light" || val === "dark" || val === "system") {
+            currentTheme = val;
+            try {
+              localStorage.setItem(STORAGE_KEY, val);
+            } catch {}
+            applyTheme(val);
+          }
         });
       }
     </script>
