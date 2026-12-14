@@ -429,7 +429,7 @@ Content-Type: application/json
 }
 ```
 
-The hostname must be a single-level subdomain of the configured `TENANT_ROOT_DOMAIN` (or `ROOT_DOMAIN` fallback), must not use a reserved platform label, and must not already be assigned. Omit `hostname` to retain the default slug-derived hostname.
+The hostname must be a single-level subdomain of the configured `TENANT_ROOT_DOMAIN` (or `ROOT_DOMAIN` fallback), must not use a reserved platform label, and must not already be assigned. Omit `hostname` to retain the default slug-derived hostname. In production, set `ROOT_DOMAIN=complace.co.ke` for both the API and web app (the API also accepts `TENANT_ROOT_DOMAIN`; the web proxy accepts `NEXT_PUBLIC_ROOT_DOMAIN` as a fallback). Tenant routing and login fail closed if the root domain is not configured.
 
 Registration creates a `PENDING_DNS` record. Before activation, an operator must add the hostname to the existing Vercel project and configure the exact DNS target supplied by Vercel in Cloudflare, then manually verify DNS and HTTPS. A Platform Super Admin activates the domain using the existing domain status endpoint:
 
