@@ -135,12 +135,13 @@ async function bootstrap() {
   });
 
   // Global validation pipe
-  app.useGlobalPipes
+  app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
     }),
+  );
 
 
   // Global exception filter for secure error handling and logging
